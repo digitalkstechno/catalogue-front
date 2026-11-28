@@ -21,15 +21,27 @@ import {
   X,
   Layers,
   LogOut,
+  Building2,
+  Sparkles,
+  BadgeCheck,
+  Receipt,
+  Gauge,
+  LifeBuoy,
+  Bell,
+  BarChart3,
+  ShieldCheck,
+  ScrollText,
 } from 'lucide-react';
 import ConfirmationModal from '@/components/ConfirmationModal';
 import { triggerToast } from '@/hooks/useToast';
+import { SUPER_ADMIN_SECTIONS } from '@/lib/superAdminConfig';
 
 interface SidebarProps {
   collapsed: boolean;
   onToggleCollapse: () => void;
   mobileOpen: boolean;
   onCloseMobile: () => void;
+  variant?: 'seller' | 'super-admin';
 }
 
 interface NavItemConfig {
@@ -37,6 +49,28 @@ interface NavItemConfig {
   path: string;
   icon: React.ComponentType<{ className?: string }>;
 }
+
+const SUPER_ADMIN_ICON_MAP: Record<string, React.ComponentType<{ className?: string }>> = {
+  overview: LayoutDashboard,
+  clients: Building2,
+  'sub-users': Users,
+  plans: Sparkles,
+  subscriptions: BadgeCheck,
+  'payments-invoices': Receipt,
+  'usage-limits': Gauge,
+  support: LifeBuoy,
+  notifications: Bell,
+  reports: BarChart3,
+  'staff-roles': ShieldCheck,
+  settings: Settings,
+  'audit-logs': ScrollText,
+};
+
+const SUPER_ADMIN_NAV_ITEMS: NavItemConfig[] = SUPER_ADMIN_SECTIONS.map((sec) => ({
+  label: sec.label,
+  path: sec.path,
+  icon: SUPER_ADMIN_ICON_MAP[sec.slug] || LayoutDashboard,
+}));
 
 const PRIMARY_NAV_ITEMS: NavItemConfig[] = [
   { label: 'Dashboard', path: '/dashboard', icon: LayoutDashboard },
@@ -69,12 +103,16 @@ export default function Sidebar({
   onToggleCollapse,
   mobileOpen,
   onCloseMobile,
+  variant = 'seller',
 }: SidebarProps) {
   const router = useRouter();
   const pathname = usePathname();
-  const isSettingsActive = pathname.startsWith('/settings');
+  const isSuperAdmin = variant === 'super-admin';
+  const isSettingsActive = !isSuperAdmin && pathname.startsWith('/settings');
   const [settingsOpen, setSettingsOpen] = React.useState(isSettingsActive);
   const [showLogoutConfirm, setShowLogoutConfirm] = React.useState(false);
+
+  const navItems = isSuperAdmin ? SUPER_ADMIN_NAV_ITEMS : PRIMARY_NAV_ITEMS;
 
   React.useEffect(() => {
     if (isSettingsActive) {
@@ -108,9 +146,9 @@ export default function Sidebar({
       {/* Brand Header */}
       <div className="h-16 px-4 pt-3 flex items-center justify-between border-b border-[#17142F] shrink-0">
         <Link
-          href="/dashboard"
+          href={isSuperAdmin ? '/super-admin/overview' : '/dashboard'}
           className="flex items-center gap-3 overflow-hidden group"
-          title="TexLoom Wholesale Textile"
+          title={isSuperAdmin ? 'TexLoom Super Admin' : 'TexLoom Wholesale Textile'}
         >
           <div className="w-10 h-10 rounded-xl bg-[#4E45D5] flex items-center justify-center shrink-0 shadow-md shadow-[#4E45D5]/30 group-hover:bg-[#6860EF] transition-colors">
             <Layers className="w-5 h-5 text-white" />
@@ -125,7 +163,7 @@ export default function Sidebar({
                 TexLoom
               </span>
               <span className="text-xs tracking-wide text-[#A9A7C0] mt-0.5 font-medium">
-                Wholesale Seller
+                {isSuperAdmin ? 'Super Admin' : 'Wholesale Seller'}
               </span>
             </div>
           )}
@@ -144,7 +182,7 @@ export default function Sidebar({
 
       {/* Navigation List */}
       <nav className="flex-1 overflow-y-auto overflow-x-hidden px-3 py-4 space-y-1.5 scrollbar-none [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-        {PRIMARY_NAV_ITEMS.map((item) => {
+        {navItems.map((item) => {
           const active = isLinkActive(item.path);
           const Icon = item.icon;
 
@@ -175,7 +213,8 @@ export default function Sidebar({
           );
         })}
 
-        {/* Expandable Settings Item */}
+        {/* Expandable Settings Item (Seller only; Super Admin has Settings in navItems) */}
+        {!isSuperAdmin && (
         <div className="relative group pt-1">
           {collapsed ? (
             /* Collapsed icon rail: Settings shows only icon with tooltip, clicks to /settings/catalogue-templates */
@@ -256,6 +295,7 @@ export default function Sidebar({
             </div>
           )}
         </div>
+        )}
       </nav>
 
       {/* Bottom Actions: Logout Button + Collapse Rail */}

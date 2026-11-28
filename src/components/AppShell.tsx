@@ -12,19 +12,11 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
 
   const isAuthPage = pathname?.startsWith('/signup') || pathname?.startsWith('/login');
+  const isSuperAdmin = pathname?.startsWith('/super-admin');
 
   if (isAuthPage) {
     return (
       <div className="min-h-screen bg-[#F7F7FB] text-[#100E26]">
-        {children}
-        <Toast />
-      </div>
-    );
-  }
-
-  if (pathname === '/login') {
-    return (
-      <div className="min-h-screen bg-[#F7F7FB]">
         {children}
         <Toast />
       </div>
@@ -39,6 +31,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         onToggleCollapse={() => setCollapsed(!collapsed)}
         mobileOpen={mobileOpen}
         onCloseMobile={() => setMobileOpen(false)}
+        variant={isSuperAdmin ? 'super-admin' : 'seller'}
       />
 
       {/* Main Content Area */}
