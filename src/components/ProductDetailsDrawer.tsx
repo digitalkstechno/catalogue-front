@@ -1,5 +1,6 @@
 'use client';
 
+import { Edit2 } from 'lucide-react';
 import CommonDrawer from '@/components/CommonDrawer';
 import StatusBadge from '@/components/StatusBadge';
 import { Product } from '@/types';
@@ -15,6 +16,7 @@ export default function ProductDetailsDrawer({
   open,
   onClose,
   product,
+  onEdit,
 }: ProductDetailsDrawerProps) {
   if (!product) return null;
 
@@ -44,6 +46,21 @@ export default function ProductDetailsDrawer({
       description="Wholesale fabric specifications, pricing slabs, and loom inventory."
       cancelText="Close"
       width="xl"
+      footerActions={
+        onEdit ? (
+          <button
+            type="button"
+            onClick={() => {
+              onClose();
+              onEdit(product);
+            }}
+            className="h-10 px-4 rounded-lg bg-[#4E45D5] hover:bg-[#6860EF] text-white text-sm font-medium transition-colors inline-flex items-center gap-2 shadow-sm cursor-pointer"
+          >
+            <Edit2 className="w-4 h-4" />
+            <span>Edit Product</span>
+          </button>
+        ) : undefined
+      }
     >
       <div className="space-y-6">
         {/* Image Gallery */}

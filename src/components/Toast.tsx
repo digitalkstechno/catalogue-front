@@ -50,14 +50,18 @@ function ToastItem({ toast, onDismiss }: ToastProps) {
     return () => clearTimeout(timer);
   }, [toast.id, onDismiss]);
 
+  const hasDescription = Boolean(toast.description);
+
   return (
     <div
       role="alert"
-      className={`flex items-start gap-3 p-4 bg-white border ${config.border} rounded-xl shadow-lg shadow-black/5 min-w-[320px] max-w-md pointer-events-auto transition-all animate-in slide-in-from-top-4 fade-in duration-200`}
+      className={`flex ${
+        hasDescription ? 'items-start' : 'items-center'
+      } gap-3 px-4 py-3.5 bg-white border ${config.border} rounded-xl shadow-lg shadow-black/5 min-w-[320px] max-w-md pointer-events-auto transition-all animate-in slide-in-from-top-4 fade-in duration-200`}
     >
-      <div className={`p-1 rounded-lg ${config.bg}`}>{config.icon}</div>
-      <div className="flex-1 pt-0.5">
-        <h4 className="text-sm font-semibold text-[#100E26]">{toast.title}</h4>
+      <div className={`p-1 rounded-lg shrink-0 ${config.bg}`}>{config.icon}</div>
+      <div className="flex-1 min-w-0">
+        <h4 className="text-sm font-semibold text-[#100E26] leading-snug">{toast.title}</h4>
         {toast.description && (
           <p className="text-xs text-[#5A586E] mt-0.5 leading-relaxed">
             {toast.description}
@@ -67,7 +71,7 @@ function ToastItem({ toast, onDismiss }: ToastProps) {
       <button
         type="button"
         onClick={() => onDismiss(toast.id)}
-        className="text-[#9493A8] hover:text-[#100E26] p-1 rounded-md hover:bg-[#F7F7FB] transition-colors"
+        className="text-[#9493A8] hover:text-[#100E26] p-1 rounded-md hover:bg-[#F7F7FB] transition-colors shrink-0"
         aria-label="Dismiss notification"
       >
         <X className="w-4 h-4" />
@@ -84,7 +88,7 @@ export default function Toast() {
   return (
     <div
       aria-live="polite"
-      className="fixed top-5 right-5 z-50 flex flex-col gap-2 pointer-events-none max-w-md w-full"
+      className="fixed top-5 right-5 z-[100] flex flex-col gap-2 pointer-events-none max-w-md w-full"
     >
       {toasts.map((t) => (
         <ToastItem key={t.id} toast={t} onDismiss={removeToast} />

@@ -104,7 +104,7 @@ export default function SubscriptionModal({
         <div className="flex-1 overflow-y-auto p-6">
           {stage === 1 ? (
             /* STAGE 1: 3 Plan Cards */
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-5 pt-2.5">
               {SUBSCRIPTION_PLANS.map((plan) => {
                 const isPopular = Boolean(plan.popular);
 
@@ -118,7 +118,7 @@ export default function SubscriptionModal({
                     }`}
                   >
                     {isPopular && (
-                      <div className="absolute -top-3 left-1/2 -translate-x-1/2 bg-[#4E45D5] text-white text-[11px] font-bold px-3 py-0.5 rounded-full uppercase tracking-wider shadow-sm">
+                      <div className="absolute -top-3 left-1/2 -translate-x-1/2 whitespace-nowrap bg-[#4E45D5] text-white text-[10px] font-bold px-3 py-1 rounded-full uppercase tracking-wider shadow-sm">
                         Recommended for Mills
                       </div>
                     )}

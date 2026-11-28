@@ -1,8 +1,9 @@
 'use client';
 
 import React, { useState } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Layers, Mail, Lock, Eye, EyeOff, ArrowRight, ShieldCheck } from 'lucide-react';
+import { Mail, Lock, Eye, EyeOff, ArrowRight } from 'lucide-react';
 import { triggerToast } from '@/hooks/useToast';
 
 export default function LoginPage() {
@@ -12,18 +13,29 @@ export default function LoginPage() {
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState('');
+  const [errors, setErrors] = useState<Record<string, string>>({});
+
+  const validate = () => {
+    const newErrors: Record<string, string> = {};
+
+    if (!email.trim()) {
+      newErrors.email = 'Email address is required';
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      newErrors.email = 'Enter a valid email address';
+    }
+
+    if (!password) {
+      newErrors.password = 'Password is required';
+    }
+
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
+  };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    setError('');
-
-    if (!email.trim()) {
-      setError('Please enter your email address');
-      return;
-    }
-    if (!password) {
-      setError('Please enter your password');
+    if (!validate()) {
+      triggerToast('error', 'Please fill in all required fields correctly');
       return;
     }
 
@@ -37,51 +49,17 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen w-full flex items-center justify-center p-4 sm:p-6 relative overflow-hidden bg-gradient-to-tr from-[#F1F0FB] via-[#F8F7FF] to-[#EAE7FC] select-none">
-      {/* Soft Pastel Ambient Glow Orbs */}
-      <div className="absolute -top-24 -left-24 w-96 h-96 rounded-full bg-[#E0E7FF]/70 blur-[100px] pointer-events-none" />
-      <div className="absolute -bottom-24 -right-24 w-96 h-96 rounded-full bg-[#FFE4E6]/50 blur-[110px] pointer-events-none" />
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[550px] h-[550px] rounded-full bg-[#EDE9FE]/60 blur-[120px] pointer-events-none" />
-
-      {/* Subtle Dot Mesh Pattern Overlay */}
-      <div
-        className="absolute inset-0 opacity-[0.4] pointer-events-none bg-[radial-gradient(#4E45D5_1px,transparent_1px)] [background-size:24px_24px]"
-        aria-hidden="true"
-      />
-
-      {/* Elevated Glassmorphism Login Card */}
-      <div className="w-full max-w-[410px] relative z-10">
-        <div className="bg-white/85 backdrop-blur-xl border border-white/80 rounded-3xl shadow-[0_20px_50px_rgba(78,69,213,0.08),0_1px_3px_rgba(16,14,38,0.03)] ring-1 ring-[#E2E1EC]/60 p-7 sm:p-9 space-y-6">
-          {/* Brand Header */}
-          <div className="text-center space-y-2">
-            <div className="w-13 h-13 rounded-2xl bg-gradient-to-tr from-[#4E45D5] to-[#6860EF] flex items-center justify-center mx-auto shadow-md shadow-[#4E45D5]/25 text-white">
-              <Layers className="w-6 h-6 text-white" />
-            </div>
-
-            <div>
-              <h1
-                className="text-2xl font-bold text-[#100E26] tracking-tight mt-3"
-                style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
-              >
-                TexLoom
-              </h1>
-              <div className="inline-block mt-1 px-2.5 py-0.5 rounded-full bg-[#EEF2FF] text-[#4E45D5] text-[11px] font-semibold tracking-wide">
-                Wholesale Seller Portal
-              </div>
-            </div>
-
-            <p className="text-xs text-[#5A586E] pt-0.5">
-              Welcome back! Please enter your details.
-            </p>
-          </div>
-
-          {/* Error Message */}
-          {error && (
-            <div className="p-3 bg-[#FFF1F2] border border-[#FECDD3] text-[#E11D48] text-xs font-medium rounded-xl flex items-center gap-2">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#E11D48] shrink-0" />
-              <span>{error}</span>
-            </div>
-          )}
+    <div className="min-h-screen flex items-center justify-center p-4 sm:p-6 bg-[#F7F7FB]">
+      <div className="max-w-md w-full bg-white border border-[#E2E1EC] rounded-2xl shadow-xs p-6 sm:p-8 space-y-6">
+        {/* Header */}
+        <div className="space-y-1">
+          <h2 className="text-2xl sm:text-3xl font-extrabold text-[#100E26]">
+            Welcome back
+          </h2>
+          <p className="text-xs sm:text-sm text-[#5A586E]">
+            Sign in to manage your digital catalogues, inquiries, and wholesale orders.
+          </p>
+        </div>
 
           {/* Login Form */}
           <form onSubmit={handleSubmit} className="space-y-4">
@@ -91,22 +69,33 @@ export default function LoginPage() {
                 htmlFor="email"
                 className="block text-xs font-semibold text-[#100E26] mb-1.5"
               >
-                Email Address
+                Email <span className="text-[#E11D48] mr-1">*</span>
               </label>
-              <div className="relative group">
-                <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#9493A8] group-focus-within:text-[#4E45D5] transition-colors">
-                  <Mail className="w-4 h-4" />
-                </div>
+              <div
+                className={`h-11 px-3.5 rounded-xl border bg-white flex items-center gap-2.5 transition-colors ${
+                  errors.email
+                    ? 'border-[#E11D48] ring-1 ring-[#E11D48]'
+                    : 'border-[#E2E1EC] focus-within:border-[#4E45D5] focus-within:ring-1 focus-within:ring-[#4E45D5]'
+                }`}
+              >
+                <Mail className="w-4 h-4 text-[#9493A8] shrink-0" />
                 <input
                   id="email"
                   type="email"
                   value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="name@company.com"
-                  className="w-full h-11 pl-10 pr-3.5 text-xs sm:text-sm bg-white/80 border border-[#E2E1EC] rounded-xl text-[#100E26] placeholder-[#9493A8] focus:bg-white focus:outline-none focus:border-[#4E45D5] focus:ring-4 focus:ring-[#4E45D5]/10 shadow-2xs transition-all"
-                  required
+                  onChange={(e) => {
+                    setEmail(e.target.value);
+                    if (errors.email) setErrors((prev) => ({ ...prev, email: '' }));
+                  }}
+                  placeholder="you@company.com"
+                  className="w-full h-full text-xs text-[#100E26] placeholder-[#9493A8] bg-transparent focus:outline-none"
                 />
               </div>
+              {errors.email && (
+                <span className="text-[11px] text-[#E11D48] mt-1 block font-medium">
+                  {errors.email}
+                </span>
+              )}
             </div>
 
             {/* Password Field */}
@@ -115,30 +104,42 @@ export default function LoginPage() {
                 htmlFor="password"
                 className="block text-xs font-semibold text-[#100E26] mb-1.5"
               >
-                Password
+                Password <span className="text-[#E11D48] mr-1">*</span>
               </label>
-              <div className="relative group">
-                <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#9493A8] group-focus-within:text-[#4E45D5] transition-colors">
-                  <Lock className="w-4 h-4" />
-                </div>
+              <div
+                className={`h-11 px-3.5 rounded-xl border bg-white flex items-center gap-2.5 transition-colors ${
+                  errors.password
+                    ? 'border-[#E11D48] ring-1 ring-[#E11D48]'
+                    : 'border-[#E2E1EC] focus-within:border-[#4E45D5] focus-within:ring-1 focus-within:ring-[#4E45D5]'
+                }`}
+              >
+                <Lock className="w-4 h-4 text-[#9493A8] shrink-0" />
                 <input
                   id="password"
                   type={showPassword ? 'text' : 'password'}
                   value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="••••••••"
-                  className="w-full h-11 pl-10 pr-10 text-xs sm:text-sm bg-white/80 border border-[#E2E1EC] rounded-xl text-[#100E26] placeholder-[#9493A8] focus:bg-white focus:outline-none focus:border-[#4E45D5] focus:ring-4 focus:ring-[#4E45D5]/10 shadow-2xs transition-all"
-                  required
+                  onChange={(e) => {
+                    setPassword(e.target.value);
+                    if (errors.password) setErrors((prev) => ({ ...prev, password: '' }));
+                  }}
+                  placeholder="Enter your password"
+                  className="w-full h-full text-xs text-[#100E26] placeholder-[#9493A8] bg-transparent focus:outline-none"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-[#9493A8] hover:text-[#100E26] transition-colors"
+                  className="text-[#9493A8] hover:text-[#100E26] transition-colors shrink-0"
                   aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  tabIndex={-1}
                 >
-                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  {showPassword ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
                 </button>
               </div>
+              {errors.password && (
+                <span className="text-[11px] text-[#E11D48] mt-1 block font-medium">
+                  {errors.password}
+                </span>
+              )}
             </div>
 
             {/* Submit Button */}
@@ -146,10 +147,10 @@ export default function LoginPage() {
               <button
                 type="submit"
                 disabled={isLoading}
-                className="w-full h-11 rounded-xl bg-gradient-to-r from-[#4E45D5] to-[#6860EF] hover:from-[#4338CA] hover:to-[#5B52E0] active:scale-[0.99] text-white font-semibold text-xs sm:text-sm shadow-md shadow-[#4E45D5]/25 hover:shadow-lg hover:shadow-[#4E45D5]/35 transition-all flex items-center justify-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed cursor-pointer"
+                className="w-full h-11 rounded-xl bg-[#4E45D5] hover:bg-[#4338CA] text-white font-bold text-sm flex items-center justify-center gap-2 shadow-xs transition-all hover:shadow-md disabled:opacity-60 cursor-pointer"
               >
                 {isLoading ? (
-                  <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                  <span>Signing in...</span>
                 ) : (
                   <>
                     <span>Sign In</span>
@@ -158,14 +159,18 @@ export default function LoginPage() {
                 )}
               </button>
             </div>
-          </form>
 
-          {/* Security Footnote */}
-          <div className="pt-2 border-t border-[#F1F0F7] flex items-center justify-center gap-1.5 text-[11px] text-[#9493A8]">
-            <ShieldCheck className="w-3.5 h-3.5 text-[#059669]" />
-            <span>256-bit SSL Encrypted &bull; Surat Mill Operations</span>
-          </div>
-        </div>
+            {/* Sign Up Link */}
+            <div className="text-center pt-2 text-xs text-[#5A586E]">
+              Don&apos;t have an account?{' '}
+              <Link
+                href="/signup"
+                className="font-bold text-[#4E45D5] hover:underline"
+              >
+                Create Account
+              </Link>
+            </div>
+          </form>
       </div>
     </div>
   );

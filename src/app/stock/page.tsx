@@ -8,7 +8,8 @@ import {
   AlertTriangle,
   ChevronDown,
   Trash2,
-  Pencil,
+  Plus,
+  Minus,
   X,
   Check,
 } from 'lucide-react';
@@ -20,6 +21,8 @@ import StockAdjustDrawer from '@/components/StockAdjustDrawer';
 import ConfirmationModal from '@/components/ConfirmationModal';
 import Pagination from '@/components/Pagination';
 import SearchInput from '@/components/SearchInput';
+import FilterDropdown from '@/components/FilterDropdown';
+import CustomSelect from '@/components/CustomSelect';
 import { StockItem } from '@/types';
 import { INITIAL_STOCK } from '@/lib/stockData';
 import { INITIAL_PRODUCTS } from '@/lib/productsData';
@@ -289,17 +292,15 @@ function NumberUnitInput({
           isBold ? 'font-bold' : ''
         }`}
       />
-      <select
+      <CustomSelect
         value={unit}
-        onChange={(e) => onUnitChange(e.target.value)}
-        className="px-1.5 py-1.5 bg-[#F7F7FB] border border-[#E2E1EC] rounded-r-lg text-xs font-medium text-[#5A586E] cursor-pointer focus:outline-none"
-      >
-        {unitOptions.map((opt) => (
-          <option key={opt} value={opt}>
-            {opt}
-          </option>
-        ))}
-      </select>
+        onChange={onUnitChange}
+        options={unitOptions}
+        minMenuWidth={110}
+        triggerClassName="px-2 py-1.5 bg-[#F7F7FB] hover:bg-[#EEF2FF]/60 border border-[#E2E1EC] rounded-r-lg text-xs font-medium text-[#5A586E]"
+        chevronClassName="w-3 h-3 text-[#9493A8]"
+        ariaLabel="Select unit"
+      />
     </div>
   );
 }
@@ -311,7 +312,7 @@ export default function StockPage() {
   const [threshold, setThreshold] = useState<number>(10);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [searchTerm, setSearchTerm] = useState('');
-  const [catalogFilter, setCatalogFilter] = useState('All Catalogs');
+  const [catalogFilter, setCatalogFilter] = useState('all');
 
   // Sorting
   const [sortField, setSortField] = useState<keyof InventoryItem | null>(null);
@@ -327,6 +328,7 @@ export default function StockPage() {
   // Drawer integration for Stock In / Out Adjustment
   const [adjustDrawerOpen, setAdjustDrawerOpen] = useState(false);
   const [adjustItem, setAdjustItem] = useState<StockItem | null>(null);
+  const [adjustMode, setAdjustMode] = useState<'in' | 'out'>('in');
 
   // Stat calculations in a single pass
   const { totalAvailableStock, totalReservedStock, totalStock } = useMemo(() => {
@@ -378,6 +380,9 @@ export default function StockPage() {
     return sortedItems.slice(start, start + pageSize);
   }, [sortedItems, currentPage, pageSize]);
 
+  const deriveStockStatus = (stockQty: number): InventoryItem['status'] =>
+    stockQty === 0 ? 'Disabled' : stockQty <= threshold ? 'Draft' : 'Enabled';
+
   // Handle row cell changes inline
   const handleCellChange = <K extends keyof InventoryItem>(
     id: string,
@@ -385,7 +390,14 @@ export default function StockPage() {
     value: InventoryItem[K]
   ) => {
     setItems((prev) =>
-      prev.map((item) => (item.id === id ? { ...item, [field]: value } : item))
+      prev.map((item) => {
+        if (item.id !== id) return item;
+        if (field === 'stock') {
+          const nextStock = Math.max(0, Number(value) || 0);
+          return { ...item, stock: nextStock, status: deriveStockStatus(nextStock) };
+        }
+        return { ...item, [field]: value };
+      })
     );
   };
 
@@ -435,8 +447,9 @@ export default function StockPage() {
   };
 
   // Open Stock Adjust Drawer
-  const handleOpenStockAdjust = (item: InventoryItem) => {
+  const handleOpenStockAdjust = (item: InventoryItem, mode: 'in' | 'out') => {
     setAdjustItem(toStockItem(item));
+    setAdjustMode(mode);
     setAdjustDrawerOpen(true);
   };
 
@@ -542,24 +555,19 @@ export default function StockPage() {
         </div>
 
         {/* All Catalogs Dropdown */}
-        <div className="relative">
-          <select
-            value={catalogFilter}
-            onChange={(e) => {
-              setCatalogFilter(e.target.value);
-              setCurrentPage(1);
-            }}
-            className="h-10 pl-3 pr-8 bg-white border border-[#E2E1EC] rounded-lg text-xs font-medium text-[#100E26] appearance-none cursor-pointer focus:outline-none focus:border-[#4E45D5] shadow-xs"
-          >
-            <option value="All Catalogs">All Catalogs</option>
-            {ALL_CATALOGS.map((cat) => (
-              <option key={cat} value={cat}>
-                {cat}
-              </option>
-            ))}
-          </select>
-          <ChevronDown className="w-3.5 h-3.5 text-[#9493A8] absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-        </div>
+        <FilterDropdown
+          label="Catalog"
+          options={[
+            { label: 'All Catalogs', value: 'all' },
+            ...ALL_CATALOGS.map((cat) => ({ label: cat, value: cat })),
+          ]}
+          selected={catalogFilter}
+          onSelect={(val) => {
+            setCatalogFilter(val);
+            setCurrentPage(1);
+          }}
+          placeholder="All Catalogs"
+        />
       </div>
 
       {/* Main Inline Editable Table */}
@@ -603,7 +611,7 @@ export default function StockPage() {
                 {renderSortableHeader('Status', 'status', 'w-28')}
 
                 {/* Actions */}
-                <th className="w-24 px-3 py-3 text-center">Actions</th>
+                <th className="w-28 px-3 py-3 text-center">Actions</th>
               </tr>
             </thead>
 
@@ -731,55 +739,66 @@ export default function StockPage() {
                         />
                       </td>
 
-                      {/* Status (Dropdown) */}
+                      {/* Status (Custom Dropdown) */}
                       <td className="px-3 py-3">
-                        <select
+                        <CustomSelect
                           value={item.status}
-                          onChange={(e) =>
+                          onChange={(val) =>
                             handleCellChange(
                               item.id,
                               'status',
-                              e.target.value as InventoryItem['status']
+                              val as InventoryItem['status']
                             )
                           }
-                          className={`border rounded-lg px-2.5 py-1.5 text-xs font-medium cursor-pointer focus:outline-none ${
+                          options={['Enabled', 'Active', 'Draft', 'Disabled']}
+                          menuTitle="Status"
+                          minMenuWidth={150}
+                          triggerClassName={`border rounded-lg px-2.5 py-1.5 text-xs font-medium ${
                             item.status === 'Disabled'
                               ? 'border-[#FCA5A5] bg-[#FEF2F2] text-[#B91C1C]'
                               : item.status === 'Draft'
                               ? 'border-[#FCD34D] bg-[#FFFBEB] text-[#B45309]'
                               : 'border-[#A7F3D0] bg-[#ECFDF5] text-[#047857]'
                           }`}
-                        >
-                          <option value="Enabled">Enabled</option>
-                          <option value="Active">Active</option>
-                          <option value="Draft">Draft</option>
-                          <option value="Disabled">Disabled</option>
-                        </select>
+                          chevronClassName="w-3.5 h-3.5 opacity-75"
+                          ariaLabel="Select stock status"
+                        />
                       </td>
 
-                      {/* Action icons: Delete Button + Edit */}
+                      {/* Action icons: Stock In, Stock Out, Delete */}
                       <td className="px-3 py-3 text-center">
-                        <div className="flex items-center justify-center gap-1.5">
+                        <div className="flex items-center justify-center gap-1">
+                          {/* Stock In */}
+                          <button
+                            type="button"
+                            onClick={() => handleOpenStockAdjust(item, 'in')}
+                            className="p-1.5 rounded-md text-[#5A586E] hover:text-[#059669] hover:bg-[#ECFDF5] transition-colors cursor-pointer"
+                            title="Stock In"
+                            aria-label="Stock In"
+                          >
+                            <Plus className="w-3.5 h-3.5" />
+                          </button>
+
+                          {/* Stock Out */}
+                          <button
+                            type="button"
+                            onClick={() => handleOpenStockAdjust(item, 'out')}
+                            className="p-1.5 rounded-md text-[#5A586E] hover:text-[#D97706] hover:bg-[#FFFBEB] transition-colors cursor-pointer"
+                            title="Stock Out"
+                            aria-label="Stock Out"
+                          >
+                            <Minus className="w-3.5 h-3.5" />
+                          </button>
+
                           {/* Delete Button */}
                           <button
                             type="button"
                             onClick={() => setItemToDelete(item)}
-                            className="p-1.5 rounded-md text-[#5A586E] hover:text-[#E11D48] hover:bg-[#FFF1F2] transition-colors"
+                            className="p-1.5 rounded-md text-[#5A586E] hover:text-[#E11D48] hover:bg-[#FFF1F2] transition-colors cursor-pointer"
                             title="Delete from inventory"
                             aria-label="Delete item"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
-                          </button>
-
-                          {/* Stock In / Out Adjustment */}
-                          <button
-                            type="button"
-                            onClick={() => handleOpenStockAdjust(item)}
-                            className="p-1.5 rounded-md text-[#5A586E] hover:text-[#4E45D5] hover:bg-[#EEF2FF] transition-colors"
-                            title="Adjust Stock In/Out"
-                            aria-label="Adjust stock"
-                          >
-                            <Pencil className="w-3.5 h-3.5" />
                           </button>
                         </div>
                       </td>
@@ -807,15 +826,18 @@ export default function StockPage() {
         open={adjustDrawerOpen}
         onClose={() => setAdjustDrawerOpen(false)}
         item={adjustItem}
-        mode="in"
+        mode={adjustMode}
         threshold={threshold}
         onSave={(itemId, mode, qty) => {
           setItems((prev) =>
             prev.map((i) => {
               if (i.id !== itemId) return i;
+              const nextStock =
+                mode === 'in' ? i.stock + qty : Math.max(0, i.stock - qty);
               return {
                 ...i,
-                stock: mode === 'in' ? i.stock + qty : Math.max(0, i.stock - qty),
+                stock: nextStock,
+                status: deriveStockStatus(nextStock),
               };
             })
           );

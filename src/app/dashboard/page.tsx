@@ -15,20 +15,98 @@ import FilterDropdown from '@/components/FilterDropdown';
 import CommonTable from '@/components/CommonTable';
 import SalesOverviewChart from '@/components/SalesOverviewChart';
 import TopSellingProductsChart from '@/components/TopSellingProductsChart';
+import OrderDetailsDrawer from '@/components/OrderDetailsDrawer';
+import ConfirmationModal from '@/components/ConfirmationModal';
 import {
   STAT_CARDS_DATA,
   TODAY_ORDERS_DATA,
   ORDER_STATUS_FILTER_OPTIONS,
 } from '@/lib/dashboardData';
-import { TableColumn, DashboardOrder } from '@/types';
+import { INITIAL_ORDERS } from '@/lib/ordersData';
+import { TableColumn, DashboardOrder, Order } from '@/types';
 import { triggerToast } from '@/hooks/useToast';
+
+function mapDashboardOrderToOrder(dashOrder: DashboardOrder, existingOrders: Order[]): Order {
+  const cleanId = dashOrder.orderId.replace(/^#/, '');
+  const matched = existingOrders.find((o) => o.id === cleanId);
+  if (matched) return matched;
+
+  const qtyNum = parseInt(dashOrder.quantity.replace(/[^0-9]/g, ''), 10) || 100;
+  const totalNum = parseInt(dashOrder.totalAmount.replace(/[^0-9]/g, ''), 10) || 0;
+  const status: Order['status'] =
+    dashOrder.status === 'Accepted'
+      ? 'accepted'
+      : dashOrder.status === 'Rejected'
+      ? 'rejected'
+      : 'pending';
+
+  return {
+    id: cleanId,
+    buyerName: dashOrder.buyerName,
+    buyerCompany: dashOrder.buyerName,
+    contactNumber: '+91 98250 00000',
+    email: 'orders@texloom.in',
+    city: 'Surat',
+    deliveryAddress: dashOrder.buyerGst,
+    productName: dashOrder.productName,
+    designNumber: dashOrder.productSpecs,
+    productImage: INITIAL_ORDERS[0]?.productImage || '',
+    quantity: qtyNum,
+    unitPrice: qtyNum > 0 ? Math.round(totalNum / qtyNum) : 0,
+    totalAmount: totalNum,
+    orderDate: 'Today',
+    status,
+  };
+}
 
 export default function DashboardPage() {
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
+  const [todayOrders, setTodayOrders] = useState<DashboardOrder[]>(TODAY_ORDERS_DATA);
+  const [ordersList, setOrdersList] = useState<Order[]>(INITIAL_ORDERS);
+  const [viewingOrder, setViewingOrder] = useState<Order | null>(null);
+  const [targetOrder, setTargetOrder] = useState<Order | null>(null);
+  const [actionType, setActionType] = useState<'accept' | 'reject'>('accept');
+  const [isModalOpen, setIsModalOpen] = useState(false);
 
   // Orders table data (search and filter will be handled by backend; frontend does not filter)
-  const filteredOrders = TODAY_ORDERS_DATA;
+  const filteredOrders = todayOrders;
+
+  const handleOpenOrderAction = (ord: Order, type: 'accept' | 'reject') => {
+    setTargetOrder(ord);
+    setActionType(type);
+    setIsModalOpen(true);
+  };
+
+  const handleConfirmOrderAction = (remark?: string) => {
+    if (!targetOrder) return;
+    const newStatus = actionType === 'accept' ? 'accepted' : 'rejected';
+    const updatedRemark = remark?.trim() || undefined;
+
+    setOrdersList((prev) =>
+      prev.map((o) =>
+        o.id === targetOrder.id ? { ...o, status: newStatus, remark: updatedRemark } : o
+      )
+    );
+    setTodayOrders((prev) =>
+      prev.map((d) =>
+        d.orderId.replace(/^#/, '') === targetOrder.id
+          ? {
+              ...d,
+              status: newStatus === 'accepted' ? 'Accepted' : 'Rejected',
+              statusVariant: newStatus === 'accepted' ? 'green' : 'red',
+            }
+          : d
+      )
+    );
+    if (viewingOrder?.id === targetOrder.id) {
+      setViewingOrder({ ...viewingOrder, status: newStatus, remark: updatedRemark });
+    }
+
+    triggerToast(actionType === 'accept' ? 'success' : 'error', `Order ${newStatus}`);
+    setIsModalOpen(false);
+    setTargetOrder(null);
+  };
 
   // CommonTable columns definition
   const orderColumns: TableColumn<DashboardOrder>[] = useMemo(
@@ -107,28 +185,25 @@ export default function DashboardPage() {
       {
         key: 'actions',
         header: 'ACTION',
-        width: '90px',
-        align: 'center',
+        width: '80px',
+        align: 'right',
+        sticky: 'right',
         render: (order) => (
-          <button
-            type="button"
-            onClick={() =>
-              triggerToast(
-                'info',
-                'Order Details',
-                `Order details for ${order.orderId} (${order.buyerName}) are available on the Orders page.`
-              )
-            }
-            className="h-8 w-8 rounded-lg border border-[#E2E1EC] hover:border-[#4E45D5] hover:bg-[#EEF2FF] text-[#5A586E] hover:text-[#4E45D5] inline-flex items-center justify-center transition-colors"
-            title={`View details for ${order.orderId}`}
-            aria-label={`View order ${order.orderId}`}
-          >
-            <Eye className="w-4 h-4" />
-          </button>
+          <div className="flex items-center justify-end">
+            <button
+              type="button"
+              onClick={() => setViewingOrder(mapDashboardOrderToOrder(order, ordersList))}
+              className="p-1.5 rounded-md text-[#5A586E] hover:text-[#4E45D5] hover:bg-[#EEF2FF] transition-colors cursor-pointer"
+              title={`View details for ${order.orderId}`}
+              aria-label={`View order ${order.orderId}`}
+            >
+              <Eye className="w-4 h-4" />
+            </button>
+          </div>
         ),
       },
     ],
-    []
+    [ordersList]
   );
 
   return (
@@ -146,7 +221,6 @@ export default function DashboardPage() {
           value={STAT_CARDS_DATA[0].value}
           change={STAT_CARDS_DATA[0].change}
           changeType={STAT_CARDS_DATA[0].changeType}
-          caption={STAT_CARDS_DATA[0].caption}
           icon={<ShoppingBag className="w-5 h-5" />}
           iconBg="bg-[#EEF2FF] text-[#4E45D5]"
         />
@@ -156,7 +230,6 @@ export default function DashboardPage() {
           value={STAT_CARDS_DATA[1].value}
           change={STAT_CARDS_DATA[1].change}
           changeType={STAT_CARDS_DATA[1].changeType}
-          caption={STAT_CARDS_DATA[1].caption}
           icon={<IndianRupee className="w-5 h-5" />}
           iconBg="bg-[#EEF2FF] text-[#4E45D5]"
         />
@@ -166,7 +239,6 @@ export default function DashboardPage() {
           value={STAT_CARDS_DATA[2].value}
           change={STAT_CARDS_DATA[2].change}
           changeType={STAT_CARDS_DATA[2].changeType}
-          caption={STAT_CARDS_DATA[2].caption}
           icon={<Users className="w-5 h-5" />}
           iconBg="bg-[#EEF2FF] text-[#4E45D5]"
         />
@@ -176,7 +248,6 @@ export default function DashboardPage() {
           value={STAT_CARDS_DATA[3].value}
           change={STAT_CARDS_DATA[3].change}
           changeType={STAT_CARDS_DATA[3].changeType}
-          caption={STAT_CARDS_DATA[3].caption}
           icon={<Package className="w-5 h-5" />}
           iconBg="bg-[#EEF2FF] text-[#4E45D5]"
         />
@@ -224,6 +295,44 @@ export default function DashboardPage() {
           }
         />
       </div>
+
+      {/* Order Details Drawer */}
+      <OrderDetailsDrawer
+        open={Boolean(viewingOrder)}
+        onClose={() => setViewingOrder(null)}
+        order={viewingOrder}
+        onAccept={(ord) => handleOpenOrderAction(ord, 'accept')}
+        onReject={(ord) => handleOpenOrderAction(ord, 'reject')}
+      />
+
+      {/* Accept / Reject ConfirmationModal */}
+      {targetOrder && (
+        <ConfirmationModal
+          isOpen={isModalOpen}
+          onClose={() => {
+            setIsModalOpen(false);
+            setTargetOrder(null);
+          }}
+          onConfirm={handleConfirmOrderAction}
+          title={actionType === 'accept' ? 'Accept Order' : 'Reject Order'}
+          description={
+            actionType === 'accept'
+              ? `Do you want to accept order ${targetOrder.id} placed by ${targetOrder.buyerName}?`
+              : `Are you sure you want to reject order ${targetOrder.id} from ${targetOrder.buyerName}?`
+          }
+          variant={actionType === 'accept' ? 'success' : 'danger'}
+          confirmText={actionType === 'accept' ? 'Accept Order' : 'Reject Order'}
+          cancelText="Cancel"
+          showRemark
+          remarkRequired={actionType === 'reject'}
+          remarkLabel={actionType === 'accept' ? 'Dispatch Remark / Notes' : 'Reason for Rejection'}
+          remarkPlaceholder={
+            actionType === 'accept'
+              ? 'Add a remark for the buyer (optional)'
+              : 'Specify rejection reason...'
+          }
+        />
+      )}
     </div>
   );
 }

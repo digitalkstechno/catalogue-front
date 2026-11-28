@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Plus, Eye, Edit2, Trash2, Calendar, Clock, Package } from 'lucide-react';
+import { Plus, Eye, Edit2, Trash2, Calendar, Clock, Package, Share2 } from 'lucide-react';
 import PageHeader from '@/components/PageHeader';
 import CommonTable from '@/components/CommonTable';
 import CommonDrawer from '@/components/CommonDrawer';
@@ -11,6 +11,7 @@ import CatalogueFormDrawer from '@/components/CatalogueFormDrawer';
 import { Catalogue, Product, TableColumn } from '@/types';
 import { INITIAL_CATALOGUES } from '@/lib/catalogueData';
 import { INITIAL_PRODUCTS } from '@/lib/productsData';
+import { DEFAULT_WHATSAPP_SETTINGS, formatWhatsAppMessage } from '@/lib/settingsData';
 import { useToast } from '@/hooks/useToast';
 
 const ACTION_BTN_CLASS =
@@ -54,6 +55,18 @@ export default function CataloguePage() {
   const handleOpenEdit = (cat: Catalogue) => {
     setEditingCatalogue(cat);
     setIsCreateEditOpen(true);
+  };
+
+  const handleShareWhatsApp = (cat: Catalogue) => {
+    const message = formatWhatsAppMessage(DEFAULT_WHATSAPP_SETTINGS.defaultMessage, {
+      catalogue_name: cat.name,
+      link: DEFAULT_WHATSAPP_SETTINGS.storefrontUrl,
+    });
+    const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(message)}`;
+    if (typeof window !== 'undefined') {
+      window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
+    }
+    showToast('success', 'Opening WhatsApp Share', `Prepared broadcast message for "${cat.name}".`);
   };
 
   const handleConfirmDelete = () => {
@@ -113,11 +126,20 @@ export default function CataloguePage() {
     {
       key: 'actions',
       header: 'Actions',
-      width: '110px',
+      width: '135px',
       align: 'right',
       sticky: 'right',
       render: (c) => (
         <div className="flex items-center justify-end gap-1">
+          <button
+            type="button"
+            onClick={() => handleShareWhatsApp(c)}
+            className="p-1 rounded-md text-[#5A586E] hover:text-[#059669] hover:bg-[#ECFDF5] transition-colors"
+            title="Share on WhatsApp"
+            aria-label="Share on WhatsApp"
+          >
+            <Share2 className="w-4 h-4" />
+          </button>
           <button
             type="button"
             onClick={() => setViewingCatalogue(c)}
@@ -260,6 +282,18 @@ export default function CataloguePage() {
         description="Curated digital fabric lookbook and attached wholesale designs."
         cancelText="Close"
         width="2xl"
+        footerActions={
+          viewingCatalogue ? (
+            <button
+              type="button"
+              onClick={() => handleShareWhatsApp(viewingCatalogue)}
+              className="h-10 px-4 rounded-lg bg-[#059669] hover:bg-[#047857] text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-colors shadow-xs cursor-pointer"
+            >
+              <Share2 className="w-3.5 h-3.5" />
+              <span>Share on WhatsApp</span>
+            </button>
+          ) : undefined
+        }
       >
         {viewingCatalogue && (
           <div className="space-y-6">

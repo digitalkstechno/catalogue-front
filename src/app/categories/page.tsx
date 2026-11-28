@@ -39,6 +39,7 @@ export default function CategoriesPage() {
 
   // Open Drawer for Edit
   const handleOpenEdit = (cat: Category) => {
+    setViewingCategory(null);
     setEditingCategory(cat);
     setIsAddEditOpen(true);
   };
@@ -88,8 +89,8 @@ export default function CategoriesPage() {
           className="cursor-pointer group"
           title="View Category Details"
         >
-          <div className="font-semibold text-[#100E26] text-sm group-hover:text-[#4E45D5] transition-colors">{cat.name}</div>
-          <div className="text-xs text-[#5A586E] truncate max-w-sm mt-0.5">
+          <div className="font-semibold text-[#100E26] text-xs group-hover:text-[#4E45D5] transition-colors">{cat.name}</div>
+          <div className="text-[11px] text-[#5A586E] truncate max-w-sm mt-0.5">
             {cat.subtitle}
           </div>
         </div>
@@ -125,7 +126,7 @@ export default function CategoriesPage() {
       header: 'Total Products',
       width: '150px',
       render: (cat) => (
-        <span className="font-semibold text-sm text-[#100E26] font-tabular">
+        <span className="font-semibold text-xs text-[#100E26] font-tabular">
           {cat.totalProducts} Products
         </span>
       ),

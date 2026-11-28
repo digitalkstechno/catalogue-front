@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useRef } from 'react';
-import { UploadCloud, X, Plus } from 'lucide-react';
+import { UploadCloud, X, Plus, RefreshCw } from 'lucide-react';
 
 interface ImageUploadProps {
   initialImages?: string[];
@@ -32,6 +32,14 @@ export default function ImageUpload({
 
   const handleFiles = (files: FileList | null) => {
     if (!files || files.length === 0) return;
+
+    if (maxImages === 1) {
+      const fileUrl = URL.createObjectURL(files[0]);
+      updateImages([fileUrl]);
+      setPrimaryIndex(0);
+      return;
+    }
+
     const remainingSlots = maxImages - images.length;
     if (remainingSlots <= 0) return;
 
@@ -67,51 +75,89 @@ export default function ImageUpload({
         </span>
       </div>
 
-      {/* Dropzone */}
-      <div
-        onDragOver={(e) => {
-          e.preventDefault();
-          setIsDragging(true);
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept="image/*"
+        multiple={maxImages > 1}
+        className="hidden"
+        onChange={(e) => {
+          handleFiles(e.target.files);
+          e.target.value = '';
         }}
-        onDragLeave={() => setIsDragging(false)}
-        onDrop={(e) => {
-          e.preventDefault();
-          setIsDragging(false);
-          handleFiles(e.dataTransfer.files);
-        }}
-        onClick={() => fileInputRef.current?.click()}
-        className={`border-2 border-dashed rounded-xl p-6 text-center cursor-pointer transition-all ${
-          isDragging
-            ? 'border-[#4E45D5] bg-[#EEF2FF]'
-            : 'border-[#E2E1EC] hover:border-[#4E45D5] hover:bg-[#F7F7FB]'
-        }`}
-      >
-        <input
-          ref={fileInputRef}
-          type="file"
-          accept="image/*"
-          multiple
-          className="hidden"
-          onChange={(e) => {
-            handleFiles(e.target.files);
-            e.target.value = '';
-          }}
-        />
-        <div className="flex flex-col items-center justify-center gap-2">
-          <div className="w-10 h-10 rounded-full bg-[#EEF2FF] text-[#4E45D5] flex items-center justify-center">
-            <UploadCloud className="w-5 h-5" />
-          </div>
-          <div>
-            <span className="text-sm font-semibold text-[#4E45D5]">Click to upload</span>{' '}
-            <span className="text-sm text-[#5A586E]">or drag and drop swatch files</span>
-          </div>
-          <p className="text-xs text-[#9493A8]">PNG, JPG, WebP up to 10MB each</p>
-        </div>
-      </div>
+      />
 
-      {/* Image Preview Grid */}
-      {images.length > 0 && (
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 pt-2">
+      {/* Empty State Dropzone */}
+      {images.length === 0 && (
+        <div
+          onDragOver={(e) => {
+            e.preventDefault();
+            setIsDragging(true);
+          }}
+          onDragLeave={() => setIsDragging(false)}
+          onDrop={(e) => {
+            e.preventDefault();
+            setIsDragging(false);
+            handleFiles(e.dataTransfer.files);
+          }}
+          onClick={() => fileInputRef.current?.click()}
+          className={`border-2 border-dashed rounded-xl p-6 text-center cursor-pointer transition-all ${
+            isDragging
+              ? 'border-[#4E45D5] bg-[#EEF2FF]'
+              : 'border-[#E2E1EC] hover:border-[#4E45D5] hover:bg-[#F7F7FB]'
+          }`}
+        >
+          <div className="flex flex-col items-center justify-center gap-2">
+            <div className="w-10 h-10 rounded-full bg-[#EEF2FF] text-[#4E45D5] flex items-center justify-center">
+              <UploadCloud className="w-5 h-5" />
+            </div>
+            <div>
+              <span className="text-sm font-semibold text-[#4E45D5]">Click to upload</span>{' '}
+              <span className="text-sm text-[#5A586E]">
+                {maxImages === 1 ? 'or drag and drop image' : 'or drag and drop swatch files'}
+              </span>
+            </div>
+            <p className="text-xs text-[#9493A8]">PNG, JPG, WebP up to 10MB each</p>
+          </div>
+        </div>
+      )}
+
+      {/* Single Image Preview Card (maxImages === 1) */}
+      {images.length > 0 && maxImages === 1 && (
+        <div className="relative h-52 w-full rounded-xl overflow-hidden border border-[#E2E1EC] bg-[#F7F7FB] group">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={images[0]}
+            alt="Uploaded preview"
+            className="w-full h-full object-cover"
+          />
+
+          <div className="absolute top-2.5 right-2.5 flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => fileInputRef.current?.click()}
+              className="h-7 px-2.5 rounded-lg bg-black/65 hover:bg-black/80 text-white text-xs font-medium inline-flex items-center gap-1 shadow-xs transition-colors cursor-pointer"
+              title="Replace image"
+            >
+              <RefreshCw className="w-3 h-3" />
+              <span>Replace</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => handleRemove(0)}
+              className="w-7 h-7 rounded-lg bg-black/65 hover:bg-[#E11D48] text-white flex items-center justify-center shadow-xs transition-colors cursor-pointer"
+              title="Remove image"
+              aria-label="Remove image"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Multi-Image Preview Grid (maxImages > 1) */}
+      {images.length > 0 && maxImages > 1 && (
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 pt-1">
           {images.map((imgUrl, idx) => {
             const isPrimary = idx === primaryIndex;
             return (

@@ -132,7 +132,7 @@ export default function CommonTable<T>({
             </tr>
           </thead>
 
-          <tbody className="divide-y divide-[#E2E1EC] text-sm text-[#100E26]">
+          <tbody className="divide-y divide-[#E2E1EC] text-xs text-[#100E26]">
             {isLoading ? (
               <tr>
                 <td

@@ -14,7 +14,10 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en">
-      <body className="min-h-screen bg-[#F7F7FB] text-[#100E26] antialiased">
+      <body
+        suppressHydrationWarning
+        className="min-h-screen bg-[#F7F7FB] text-[#100E26] antialiased"
+      >
         <AppShell>{children}</AppShell>
       </body>
     </html>

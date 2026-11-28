@@ -45,26 +45,6 @@ export default function StatCard({
           </div>
         )}
       </div>
-
-      {(change) && (
-        <div className="mt-4 pt-3 border-t border-[#F1F0F7] flex items-center gap-2 text-xs">
-          {change && (
-            <span
-              className={`inline-flex items-center gap-1 font-semibold font-tabular rounded-md px-1.5 py-0.5 ${
-                changeType === 'positive'
-                  ? 'text-[#059669] bg-[#ECFDF5]'
-                  : changeType === 'negative'
-                  ? 'text-[#E11D48] bg-[#FFF1F2]'
-                  : 'text-[#5A586E] bg-[#F1F5F9]'
-              }`}
-            >
-              {changeType === 'positive' && <TrendingUp className="w-3.5 h-3.5" />}
-              {changeType === 'negative' && <TrendingDown className="w-3.5 h-3.5" />}
-              {change}
-            </span>
-          )}
-        </div>
-      )}
     </div>
-  );
+  )
 }

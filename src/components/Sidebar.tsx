@@ -106,7 +106,7 @@ export default function Sidebar({
   const navContent = (
     <div className="flex flex-col h-full bg-[#100E26] text-white select-none border-r border-[#17142F] overflow-x-hidden">
       {/* Brand Header */}
-      <div className="h-16 px-4 flex items-center justify-between border-b border-[#17142F] shrink-0">
+      <div className="h-16 px-4 pt-3 flex items-center justify-between border-b border-[#17142F] shrink-0">
         <Link
           href="/dashboard"
           className="flex items-center gap-3 overflow-hidden group"

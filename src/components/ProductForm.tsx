@@ -23,6 +23,7 @@ import {
 import { INITIAL_CATEGORIES } from '@/lib/categoriesData';
 import { useToast } from '@/hooks/useToast';
 import CommonDrawer from '@/components/CommonDrawer';
+import CustomSelect from '@/components/CustomSelect';
 import { InputField, SearchableSelect, TextareaField } from '@/components/FormControls';
 
 interface ProductFormProps {
@@ -607,15 +608,18 @@ export default function ProductForm({
 
               {/* Product Video Section (YouTube Link only) */}
               <div className="pt-4 border-t border-[#E2E1EC]">
-                <div className="flex items-center justify-between mb-2">
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-[#100E26]">
-                    Product Video <span className="text-[#9493A8] text-[11px] font-normal">(YouTube Link, optional)</span>
+                <div className="flex items-center justify-between gap-2 mb-2">
+                  <label className="text-xs font-semibold uppercase tracking-wider text-[#100E26] flex items-center gap-1.5 whitespace-nowrap">
+                    <span>Product Video</span>
+                    <span className="text-[#9493A8] text-[11px] font-normal normal-case tracking-normal">
+                      (YouTube, optional)
+                    </span>
                   </label>
                   {videoYoutubeUrl && (
                     <button
                       type="button"
                       onClick={handleRemoveVideo}
-                      className="text-[11px] font-semibold text-[#E11D48] hover:underline cursor-pointer"
+                      className="text-[11px] font-semibold text-[#E11D48] hover:underline cursor-pointer whitespace-nowrap shrink-0"
                     >
                       Remove Video
                     </button>
@@ -856,17 +860,14 @@ export default function ProductForm({
                     className="font-tabular"
                     containerClassName="flex-1"
                   />
-                  <select
+                  <CustomSelect
                     value={weightUnit}
-                    onChange={(e) => setWeightUnit(e.target.value as WeightUnit)}
-                    className="h-10 px-3 rounded-lg border border-[#E2E1EC] bg-white text-xs text-[#100E26] focus:border-[#4E45D5] focus:outline-none"
-                  >
-                    {WEIGHT_UNITS.map((w) => (
-                      <option key={w} value={w}>
-                        {w}
-                      </option>
-                    ))}
-                  </select>
+                    onChange={(val) => setWeightUnit(val as WeightUnit)}
+                    options={WEIGHT_UNITS}
+                    menuTitle="Weight Unit"
+                    minMenuWidth={130}
+                    triggerClassName="h-10 px-3 rounded-lg border border-[#E2E1EC] bg-white hover:bg-[#F7F7FB] text-xs font-medium text-[#100E26]"
+                  />
                 </div>
               </div>
 
@@ -952,7 +953,7 @@ export default function ProductForm({
                 <div className="w-2 h-4 bg-[#4E45D5] rounded-full" />
                 <div>
                   <h3 className="text-sm font-bold text-[#100E26] font-['Plus_Jakarta_Sans',sans-serif]">
-                    Section 6: Quantity Tier Pricing
+                    Section 5: Quantity Tier Pricing
                   </h3>
                   <p className="text-[11px] text-[#5A586E]">
                     Volume discounts for B2B buyers & looms
@@ -963,18 +964,17 @@ export default function ProductForm({
               {/* Pricing Unit Dropdown */}
               <div className="flex items-center gap-2">
                 <span className="text-xs font-semibold text-[#5A586E]">Unit:</span>
-                <select
+                <CustomSelect
                   value={pricingUnit}
-                  onChange={(e) => setPricingUnit(e.target.value as StockUnit)}
-                  className="h-8 px-2.5 rounded-lg border border-[#E2E1EC] bg-white text-xs font-medium text-[#100E26] focus:border-[#4E45D5] focus:outline-none"
-                >
-                  <option value="">Select Unit</option>
-                  {STOCK_UNITS.map((u) => (
-                    <option key={u} value={u}>
-                      {u}
-                    </option>
-                  ))}
-                </select>
+                  onChange={(val) => setPricingUnit(val as StockUnit)}
+                  options={STOCK_UNITS}
+                  placeholder="Select Unit"
+                  menuTitle="Pricing Unit"
+                  align="right"
+                  minMenuWidth={150}
+                  triggerClassName="h-8 px-2.5 rounded-lg border border-[#E2E1EC] bg-white hover:bg-[#F7F7FB] text-xs font-medium text-[#100E26]"
+                  chevronClassName="w-3.5 h-3.5 text-[#9493A8]"
+                />
               </div>
             </div>
 
