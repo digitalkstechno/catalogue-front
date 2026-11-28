@@ -78,12 +78,12 @@ export default function SalesOverviewChart() {
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div>
             <div className="flex items-center gap-2">
-              <h3
+              <h2
                 className="text-lg font-bold text-[#100E26]"
                 style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
               >
                 Sales Overview
-              </h3>
+              </h2>
               <span className="text-[11px] font-semibold text-[#4E45D5] bg-[#EEF2FF] px-2 py-0.5 rounded-md">
                 Revenue Trend
               </span>
@@ -94,7 +94,11 @@ export default function SalesOverviewChart() {
           </div>
 
           {/* Timeframe Filter Tabs */}
-          <div className="inline-flex items-center p-1 bg-[#F7F7FB] border border-[#E2E1EC] rounded-lg shrink-0">
+          <div
+            role="tablist"
+            aria-label="Sales timeframe"
+            className="inline-flex items-center p-1 bg-[#F7F7FB] border border-[#E2E1EC] rounded-lg shrink-0"
+          >
             {(
               [
                 { label: 'Last 7 Days', value: '7d' },
@@ -105,11 +109,13 @@ export default function SalesOverviewChart() {
               <button
                 key={tab.value}
                 type="button"
+                role="tab"
+                aria-selected={timeframe === tab.value}
                 onClick={() => {
                   setTimeframe(tab.value);
                   setHoveredIndex(null);
                 }}
-                className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-all ${
+                className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-all cursor-pointer ${
                   timeframe === tab.value
                     ? 'bg-white text-[#100E26] shadow-xs border border-[#E2E1EC]/60'
                     : 'text-[#5A586E] hover:text-[#100E26]'

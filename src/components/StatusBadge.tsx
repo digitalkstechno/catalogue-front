@@ -18,21 +18,21 @@ const variantStyles: Record<
 > = {
   green: {
     bg: 'bg-[#ECFDF5]',
-    text: 'text-[#059669]',
+    text: 'text-[#047857]',
     border: 'border-[#A7F3D0]',
-    dot: 'bg-[#059669]',
+    dot: 'bg-[#047857]',
   },
   amber: {
     bg: 'bg-[#FFFBEB]',
-    text: 'text-[#D97706]',
+    text: 'text-[#B45309]',
     border: 'border-[#FDE68A]',
-    dot: 'bg-[#D97706]',
+    dot: 'bg-[#B45309]',
   },
   red: {
     bg: 'bg-[#FFF1F2]',
-    text: 'text-[#E11D48]',
+    text: 'text-[#BE123C]',
     border: 'border-[#FECDD3]',
-    dot: 'bg-[#E11D48]',
+    dot: 'bg-[#BE123C]',
   },
   blue: {
     bg: 'bg-[#EEF2FF]',

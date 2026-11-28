@@ -29,7 +29,7 @@ export default function StatCard({
     >
       <div className="flex items-start justify-between gap-3">
         <div className="flex-1">
-          <p className="text-xs font-semibold uppercase tracking-wider text-[#5A586E]">
+          <p className="text-xs font-semibold text-[#5A586E]">
             {title}
           </p>
           <div className="mt-2 text-2xl lg:text-[28px] font-bold text-[#100E26] font-tabular tracking-tight leading-none">

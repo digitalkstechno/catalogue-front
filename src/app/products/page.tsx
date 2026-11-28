@@ -17,8 +17,6 @@ import { INITIAL_CATEGORIES } from '@/lib/categoriesData';
 import { formatCurrencyINR } from '@/lib/sampleData';
 import { useToast } from '@/hooks/useToast';
 
-const ACTION_BTN_CLASS = 'p-1 rounded-md text-[#5A586E] hover:text-[#4E45D5] hover:bg-[#EEF2FF] transition-colors';
-
 export default function ProductsPage() {
   const { showToast } = useToast();
 
@@ -118,9 +116,9 @@ export default function ProductsPage() {
     {
       key: 'fabric',
       header: 'Fabric',
-      width: '115px',
+      width: '170px',
       render: (p) => (
-        <span className="text-xs text-[#5A586E] truncate max-w-[115px] block" title={p.fabric}>
+        <span className="text-xs text-[#5A586E] whitespace-nowrap">
           {p.fabric}
         </span>
       ),
@@ -140,7 +138,7 @@ export default function ProductsPage() {
       header: 'MRP',
       width: '80px',
       render: (p) => (
-        <span className="text-xs text-[#9493A8] line-through font-tabular whitespace-nowrap">
+        <span className="text-xs text-[#5A586E] line-through font-tabular whitespace-nowrap">
           ₹{p.mrp.toLocaleString('en-IN')}
         </span>
       ),
@@ -168,15 +166,15 @@ export default function ProductsPage() {
             ? 'Low Stock'
             : 'In Stock';
         const colorClass = isOutOfStock
-          ? 'text-[#E11D48]'
+          ? 'text-[#BE123C]'
           : isLowStock
-            ? 'text-[#D97706]'
-            : 'text-[#059669]';
+            ? 'text-[#B45309]'
+            : 'text-[#047857]';
         const dotBgClass = isOutOfStock
-          ? 'bg-[#E11D48]'
+          ? 'bg-[#BE123C]'
           : isLowStock
-            ? 'bg-[#D97706]'
-            : 'bg-[#059669]';
+            ? 'bg-[#B45309]'
+            : 'bg-[#047857]';
 
         return (
           <span className={`inline-flex items-center gap-1.5 text-xs font-medium whitespace-nowrap ${colorClass}`}>
@@ -211,7 +209,7 @@ export default function ProductsPage() {
     {
       key: 'actions',
       header: 'Actions',
-      width: '105px',
+      width: '120px',
       align: 'right',
       sticky: 'right',
       render: (p) => (
@@ -219,7 +217,7 @@ export default function ProductsPage() {
           <button
             type="button"
             onClick={() => setViewingProduct(p)}
-            className={ACTION_BTN_CLASS}
+            className="btn-icon"
             title="View Product"
             aria-label="View Product"
           >
@@ -228,7 +226,7 @@ export default function ProductsPage() {
           <button
             type="button"
             onClick={() => handleOpenEdit(p)}
-            className={ACTION_BTN_CLASS}
+            className="btn-icon"
             title="Edit Product"
             aria-label="Edit Product"
           >
@@ -237,7 +235,7 @@ export default function ProductsPage() {
           <button
             type="button"
             onClick={() => setProductToDelete(p)}
-            className="p-1 rounded-md text-[#5A586E] hover:text-[#E11D48] hover:bg-[#FFF1F2] transition-colors"
+            className="btn-icon hover:!text-[#E11D48] hover:!bg-[#FFF1F2]"
             title="Delete Product"
             aria-label="Delete Product"
           >

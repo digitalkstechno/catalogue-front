@@ -30,7 +30,7 @@ export default function LanguageSelector() {
       <button
         type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className="h-10 px-3 inline-flex items-center gap-2 rounded-lg border border-[#E2E1EC] bg-white text-xs font-semibold text-[#100E26] hover:bg-[#F7F7FB] transition-colors focus:outline-none focus:border-[#4E45D5]"
+        className="btn-secondary !text-xs"
         aria-label="Select portal language"
         aria-haspopup="true"
         aria-expanded={isOpen}

@@ -193,7 +193,7 @@ export default function DashboardPage() {
             <button
               type="button"
               onClick={() => setViewingOrder(mapDashboardOrderToOrder(order, ordersList))}
-              className="p-1.5 rounded-md text-[#5A586E] hover:text-[#4E45D5] hover:bg-[#EEF2FF] transition-colors cursor-pointer"
+              className="btn-icon"
               title={`View details for ${order.orderId}`}
               aria-label={`View order ${order.orderId}`}
             >
@@ -266,12 +266,12 @@ export default function DashboardPage() {
       {/* 4. Today's Orders Section with CommonTable */}
       <div className="space-y-3 pt-2">
         <div>
-          <h3
+          <h2
             className="text-lg font-bold text-[#100E26]"
             style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
           >
             Today&apos;s Orders
-          </h3>
+          </h2>
           <p className="text-xs text-[#5A586E] mt-0.5">
             Real-time purchase orders pending approval, dispatch, and billing verification.
           </p>

@@ -146,14 +146,46 @@ body {
     background-color: #BE123C;
   }
 
-  .input-base {
+  .btn-ghost {
     height: 40px;
+    padding-left: 0.75rem;
+    padding-right: 0.75rem;
+    background-color: transparent;
+    border-radius: 0.5rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    transition: all 0.15s ease-in-out;
+    cursor: pointer;
+  }
+
+  .btn-icon {
+    height: 34px;
+    width: 34px;
+    background-color: transparent;
+    color: #5A586E;
+    border-radius: 0.5rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s ease-in-out;
+    cursor: pointer;
+  }
+  .btn-icon:hover {
+    color: #4E45D5;
+    background-color: #EEF2FF;
+  }
+
+  .input-base {
+    height: 44px;
     padding-left: 0.875rem;
     padding-right: 0.875rem;
     background-color: #FFFFFF;
     border: 1px solid #E2E1EC;
-    border-radius: 0.5rem;
-    font-size: 0.875rem;
+    border-radius: 0.75rem;
+    font-size: 0.75rem;
     color: #100E26;
     outline: none;
     transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
@@ -161,7 +193,7 @@ body {
   }
   .input-base:focus {
     border-color: #4E45D5;
-    box-shadow: 0 0 0 3px rgba(78, 69, 213, 0.12);
+    box-shadow: 0 0 0 1px #4E45D5;
   }
   .input-base::placeholder {
     color: #9493A8;

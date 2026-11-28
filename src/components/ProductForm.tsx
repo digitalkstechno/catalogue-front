@@ -847,7 +847,7 @@ export default function ProductForm({
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               {/* Product Weight & Weight Unit */}
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-[#100E26] mb-1.5">
+                <label className="block text-xs font-semibold text-[#100E26] mb-1.5">
                   Product Weight
                 </label>
                 <div className="flex items-center gap-2">
@@ -866,7 +866,7 @@ export default function ProductForm({
                     options={WEIGHT_UNITS}
                     menuTitle="Weight Unit"
                     minMenuWidth={130}
-                    triggerClassName="h-10 px-3 rounded-lg border border-[#E2E1EC] bg-white hover:bg-[#F7F7FB] text-xs font-medium text-[#100E26]"
+                    triggerClassName="h-11 px-3.5 rounded-xl border border-[#E2E1EC] bg-white hover:bg-[#F7F7FB] text-xs font-medium text-[#100E26]"
                   />
                 </div>
               </div>
@@ -921,10 +921,10 @@ export default function ProductForm({
 
               {/* Tax Type Segmented Control */}
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-[#100E26] mb-1.5">
+                <label className="block text-xs font-semibold text-[#100E26] mb-1.5">
                   Tax Type
                 </label>
-                <div className="grid grid-cols-2 p-1 bg-[#F7F7FB] rounded-lg border border-[#E2E1EC] h-10 items-center">
+                <div className="grid grid-cols-2 p-1 bg-[#F7F7FB] rounded-xl border border-[#E2E1EC] h-11 items-center">
                   {(['GST Inclusive', 'GST Exclusive'] as TaxType[]).map((type) => (
                     <button
                       key={type}

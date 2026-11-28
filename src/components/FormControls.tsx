@@ -73,7 +73,7 @@ export interface TextareaFieldProps
 function FieldMessage({ error, helperText }: { error?: string; helperText?: string }) {
   if (error) {
     return (
-      <p className="text-xs text-[#E11D48] mt-1 flex items-center gap-1">
+      <p className="text-[11px] text-[#E11D48] mt-1 flex items-center gap-1 font-medium">
         <AlertCircle className="w-3.5 h-3.5 shrink-0" />
         <span>{error}</span>
       </p>
@@ -116,15 +116,25 @@ export const InputField = forwardRef<HTMLInputElement, InputFieldProps>(
         {label && (
           <label
             htmlFor={inputId}
-            className="block text-xs font-semibold uppercase tracking-wider text-[#100E26] mb-1.5"
+            className="block text-xs font-semibold text-[#100E26] mb-1.5"
           >
             {label} {required && <span className="text-[#E11D48]">*</span>}
           </label>
         )}
 
-        <div className="relative flex items-center">
+        <div
+          className={`h-11 px-3.5 rounded-xl border flex items-center gap-2.5 transition-colors ${
+            error
+              ? 'bg-white border-[#E11D48] ring-1 ring-[#E11D48]'
+              : disabled
+              ? 'bg-[#F7F7FB] border-[#E2E1EC] cursor-not-allowed'
+              : rest.readOnly
+              ? 'bg-[#F7F7FB] border-[#E2E1EC] focus-within:border-[#4E45D5] focus-within:ring-1 focus-within:ring-[#4E45D5]'
+              : 'bg-white border-[#E2E1EC] focus-within:border-[#4E45D5] focus-within:ring-1 focus-within:ring-[#4E45D5]'
+          }`}
+        >
           {prefixIcon && (
-            <div className="absolute left-3 pointer-events-none flex items-center justify-center text-[#9493A8]">
+            <div className="pointer-events-none flex items-center justify-center text-[#9493A8] shrink-0">
               {prefixIcon}
             </div>
           )}
@@ -133,26 +143,17 @@ export const InputField = forwardRef<HTMLInputElement, InputFieldProps>(
             ref={ref}
             id={inputId}
             disabled={disabled}
+            autoComplete={rest.autoComplete ?? 'off'}
             spellCheck={rest.spellCheck ?? false}
             autoCorrect={rest.autoCorrect ?? 'off'}
-            className={`input-base ${
-              prefixIcon ? (className.includes('pl-') ? '' : '!pl-[34px]') : ''
-            } ${
-              suffixIcon || suffix ? (className.includes('pr-') ? '' : '!pr-9') : ''
-            } ${
-              error
-                ? 'border-[#E11D48] focus:border-[#E11D48] focus:ring-[#E11D48]/15'
-                : ''
-            } ${
-              disabled
-                ? 'bg-[#F7F7FB] text-[#9493A8] cursor-not-allowed border-[#E2E1EC]'
-                : ''
+            className={`w-full h-full text-xs text-[#100E26] placeholder-[#9493A8] bg-transparent focus:outline-none ${
+              disabled ? 'text-[#9493A8] cursor-not-allowed' : ''
             } ${className}`}
             {...rest}
           />
 
           {(suffixIcon || suffix) && (
-            <div className="absolute right-3 flex items-center justify-center text-[#9493A8]">
+            <div className="flex items-center justify-center text-[#9493A8] shrink-0">
               {suffixIcon || suffix}
             </div>
           )}
@@ -358,16 +359,26 @@ export function SearchableSelect({
       {label && (
         <label
           htmlFor={selectId}
-          className="block text-xs font-semibold uppercase tracking-wider text-[#100E26] mb-1.5"
+          className="block text-xs font-semibold text-[#100E26] mb-1.5"
         >
           {label} {required && <span className="text-[#E11D48]">*</span>}
         </label>
       )}
 
       {/* Direct Typable Combobox Input Field */}
-      <div className="relative flex items-center">
+      <div
+        className={`h-11 px-3.5 rounded-xl border flex items-center gap-2.5 transition-colors ${
+          error
+            ? 'bg-white border-[#E11D48] ring-1 ring-[#E11D48]'
+            : disabled
+            ? 'bg-[#F7F7FB] border-[#E2E1EC] cursor-not-allowed'
+            : isOpen
+            ? 'bg-white border-[#4E45D5] ring-1 ring-[#4E45D5]'
+            : 'bg-white border-[#E2E1EC] focus-within:border-[#4E45D5] focus-within:ring-1 focus-within:ring-[#4E45D5]'
+        }`}
+      >
         {prefixIcon && (
-          <div className="absolute left-3 pointer-events-none flex items-center justify-center text-[#9493A8]">
+          <div className="pointer-events-none flex items-center justify-center text-[#9493A8] shrink-0">
             {prefixIcon}
           </div>
         )}
@@ -389,27 +400,13 @@ export function SearchableSelect({
           onClick={openAndReset}
           onKeyDown={handleKeyDown}
           placeholder={placeholder}
-          className={`input-base cursor-text ${
-            prefixIcon ? (className.includes('pl-') ? '' : '!pl-[34px]') : ''
-          } ${
-            (allowClear || isTyping) && (value || typedText)
-              ? '!pr-14'
-              : '!pr-9'
-          } ${
-            error
-              ? 'border-[#E11D48] focus:border-[#E11D48] focus:ring-[#E11D48]/15'
-              : isOpen
-              ? 'border-[#4E45D5] ring-2 ring-[#4E45D5]/15'
-              : ''
-          } ${
-            disabled
-              ? 'bg-[#F7F7FB] text-[#9493A8] cursor-not-allowed border-[#E2E1EC]'
-              : 'bg-white'
+          className={`w-full h-full text-xs text-[#100E26] placeholder-[#9493A8] bg-transparent focus:outline-none cursor-text ${
+            disabled ? 'text-[#9493A8] cursor-not-allowed' : ''
           } ${className}`}
         />
 
         {/* Right Action Icons (Clear + Dropdown Toggle) */}
-        <div className="absolute right-2.5 top-1/2 -translate-y-1/2 flex items-center gap-1">
+        <div className="flex items-center gap-1 shrink-0">
           {(allowClear || isTyping) && (value || typedText) && !disabled && (
             <button
               type="button"
@@ -538,7 +535,7 @@ export const TextareaField = forwardRef<HTMLTextAreaElement, TextareaFieldProps>
         {label && (
           <label
             htmlFor={textareaId}
-            className="block text-xs font-semibold uppercase tracking-wider text-[#100E26] mb-1.5"
+            className="block text-xs font-semibold text-[#100E26] mb-1.5"
           >
             {label} {required && <span className="text-[#E11D48]">*</span>}
           </label>
@@ -550,9 +547,9 @@ export const TextareaField = forwardRef<HTMLTextAreaElement, TextareaFieldProps>
           value={value}
           maxLength={maxLength}
           disabled={disabled}
-          className={`w-full p-3 text-sm bg-white border border-[#E2E1EC] rounded-lg text-[#100E26] placeholder-[#9493A8] focus:outline-none focus:border-[#4E45D5] focus:ring-2 focus:ring-[#4E45D5]/15 transition-all resize-none ${
+          className={`w-full px-3.5 py-2.5 text-xs bg-white border border-[#E2E1EC] rounded-xl text-[#100E26] placeholder-[#9493A8] focus:outline-none focus:border-[#4E45D5] focus:ring-1 focus:ring-[#4E45D5] transition-colors resize-none ${
             error
-              ? 'border-[#E11D48] focus:border-[#E11D48] focus:ring-[#E11D48]/15'
+              ? '!border-[#E11D48] ring-1 ring-[#E11D48] focus:!border-[#E11D48] focus:ring-[#E11D48]'
               : ''
           } ${
             disabled

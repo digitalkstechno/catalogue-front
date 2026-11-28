@@ -47,10 +47,10 @@ export default function FilterDropdown({
       <button
         type="button"
         onClick={() => setIsOpen((prev) => !prev)}
-        className={`h-10 px-3.5 inline-flex items-center gap-2 border rounded-lg text-sm font-medium transition-all ${
+        className={`btn-secondary !text-xs ${
           isFiltered
-            ? 'border-[#4E45D5] bg-[#EEF2FF] text-[#4E45D5]'
-            : 'border-[#E2E1EC] bg-white text-[#100E26] hover:bg-[#F7F7FB]'
+            ? '!border-[#4E45D5] !bg-[#EEF2FF] !text-[#4E45D5]'
+            : ''
         }`}
         aria-haspopup="true"
         aria-expanded={isOpen}

@@ -15,12 +15,12 @@ export default function TopSellingProductsChart() {
     <div className="bg-white border border-[#E2E1EC] rounded-xl p-5 shadow-[0_1px_3px_rgba(16,14,38,0.05)] flex flex-col justify-between">
       {/* Header */}
       <div>
-        <h3
+        <h2
           className="text-lg font-bold text-[#100E26]"
           style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
         >
           Top Selling Products
-        </h3>
+        </h2>
         <p className="text-xs text-[#5A586E] mt-1 leading-normal">
           By total wholesale piece dispatch count.
         </p>

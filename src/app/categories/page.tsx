@@ -14,9 +14,6 @@ import { Category, TableColumn } from '@/types';
 import { INITIAL_CATEGORIES } from '@/lib/categoriesData';
 import { useToast } from '@/hooks/useToast';
 
-const ACTION_BTN_CLASS =
-  'p-1.5 rounded-lg text-[#5A586E] hover:text-[#4E45D5] hover:bg-[#EEF2FF] transition-colors';
-
 export default function CategoriesPage() {
   const { showToast } = useToast();
 
@@ -142,7 +139,7 @@ export default function CategoriesPage() {
           <button
             type="button"
             onClick={() => setViewingCategory(cat)}
-            className={ACTION_BTN_CLASS}
+            className="btn-icon"
             title="View Category"
             aria-label="View Category"
           >
@@ -151,7 +148,7 @@ export default function CategoriesPage() {
           <button
             type="button"
             onClick={() => handleOpenEdit(cat)}
-            className={ACTION_BTN_CLASS}
+            className="btn-icon"
             title="Edit Category"
             aria-label="Edit Category"
           >
@@ -160,7 +157,7 @@ export default function CategoriesPage() {
           <button
             type="button"
             onClick={() => setCategoryToDelete(cat)}
-            className="p-1.5 rounded-lg text-[#5A586E] hover:text-[#E11D48] hover:bg-[#FFF1F2] transition-colors"
+            className="btn-icon hover:!text-[#E11D48] hover:!bg-[#FFF1F2]"
             title="Delete Category"
             aria-label="Delete Category"
           >
@@ -185,13 +182,19 @@ export default function CategoriesPage() {
         onSelect={setStatusFilter}
       />
 
-      <div className="inline-flex p-1 bg-[#F1F0F7] rounded-lg border border-[#E2E1EC]">
+      <div
+        role="tablist"
+        aria-label="Storefront visibility filter"
+        className="inline-flex p-1 bg-[#F1F0F7] rounded-lg border border-[#E2E1EC]"
+      >
         {(['all', 'visible', 'hidden'] as const).map((val) => (
           <button
             key={val}
             type="button"
+            role="tab"
+            aria-selected={visibilityFilter === val}
             onClick={() => setVisibilityFilter(val)}
-            className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-all capitalize ${
+            className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-all capitalize cursor-pointer ${
               visibilityFilter === val
                 ? 'bg-white text-[#100E26] shadow-xs'
                 : 'text-[#5A586E] hover:text-[#100E26]'

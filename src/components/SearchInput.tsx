@@ -25,23 +25,24 @@ export default function SearchInput({
   };
 
   return (
-    <div className={`relative flex items-center ${className}`}>
-      <div className="absolute left-3.5 pointer-events-none flex items-center justify-center text-[#9493A8]">
-        <Search className="w-4 h-4" />
-      </div>
+    <div
+      className={`h-10 px-3.5 rounded-xl border border-[#E2E1EC] bg-white flex items-center gap-2.5 focus-within:border-[#4E45D5] focus-within:ring-1 focus-within:ring-[#4E45D5] transition-colors ${className}`}
+    >
+      <Search className="w-4 h-4 text-[#9493A8] shrink-0" />
       <input
         type="text"
         id={id}
         value={value}
+        autoComplete="off"
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
-        className="w-full h-10 pl-10 pr-9 bg-white border border-[#E2E1EC] rounded-lg text-sm text-[#100E26] placeholder-[#9493A8] focus:outline-none focus:border-[#4E45D5] focus:ring-2 focus:ring-[#4E45D5]/15 transition-all"
+        className="w-full h-full text-xs text-[#100E26] placeholder-[#9493A8] bg-transparent focus:outline-none"
       />
       {value && (
         <button
           type="button"
           onClick={handleClear}
-          className="absolute right-3 p-1 rounded-md text-[#9493A8] hover:text-[#100E26] hover:bg-[#F7F7FB] transition-colors"
+          className="p-1 rounded-md text-[#9493A8] hover:text-[#100E26] hover:bg-[#F7F7FB] transition-colors shrink-0"
           title="Clear search"
           aria-label="Clear search"
         >

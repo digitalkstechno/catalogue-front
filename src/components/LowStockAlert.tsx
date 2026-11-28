@@ -62,7 +62,7 @@ export default function LowStockAlert({
             min="1"
             value={inputValue}
             onChange={(e) => setInputValue(e.target.value)}
-            className="input-base w-20 text-center font-tabular shrink-0"
+            className="input-base !h-10 !rounded-lg w-20 text-center font-tabular shrink-0"
           />
           <button
             type="button"

@@ -196,7 +196,7 @@ export default function BuyerDetailsDrawer({
                       value={drawerCustomRate}
                       onChange={(e) => setDrawerCustomRate(e.target.value)}
                       placeholder="e.g. 850"
-                      className="!pl-7 font-tabular"
+                      className="font-tabular"
                     />
                   </div>
                 )}

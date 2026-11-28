@@ -83,7 +83,7 @@ export default function BuyersPage() {
       header: 'Buyer Name',
       width: '160px',
       render: (b) => (
-        <div className="font-semibold text-xs text-[#100E26] truncate" title={b.name}>
+        <div className="font-semibold text-[13px] text-[#100E26] truncate" title={b.name}>
           {b.name}
         </div>
       ),
@@ -93,7 +93,7 @@ export default function BuyersPage() {
       header: 'Company / Business Name',
       width: '190px',
       render: (b) => (
-        <div className="font-medium text-xs text-[#100E26] truncate max-w-[190px]" title={b.businessName}>
+        <div className="font-medium text-[13px] text-[#100E26] truncate max-w-[190px]" title={b.businessName}>
           {b.businessName}
         </div>
       ),
@@ -103,7 +103,7 @@ export default function BuyersPage() {
       header: 'Email',
       width: '180px',
       render: (b) => (
-        <span className="text-xs text-[#5A586E] truncate max-w-[180px] block" title={b.email}>
+        <span className="text-[13px] text-[#5A586E] truncate max-w-[180px] block" title={b.email}>
           {b.email}
         </span>
       ),
@@ -113,7 +113,7 @@ export default function BuyersPage() {
       header: 'Phone Number',
       width: '135px',
       render: (b) => (
-        <span className="text-xs text-[#100E26] font-tabular whitespace-nowrap">
+        <span className="text-[13px] text-[#100E26] font-tabular whitespace-nowrap">
           {b.phone}
         </span>
       ),
@@ -123,7 +123,7 @@ export default function BuyersPage() {
       header: 'City',
       width: '120px',
       render: (b) => (
-        <div className="text-xs text-[#5A586E]">
+        <div className="text-[13px] text-[#5A586E]">
           <span className="text-[#100E26] font-medium">{b.city}</span>
           {b.state && <span className="text-[#9493A8] text-[11px] block">{b.state}</span>}
         </div>
@@ -134,7 +134,7 @@ export default function BuyersPage() {
       header: 'Registration Date',
       width: '130px',
       render: (b) => (
-        <span className="text-xs text-[#5A586E] font-tabular whitespace-nowrap">
+        <span className="text-[13px] text-[#5A586E] font-tabular whitespace-nowrap">
           {b.registrationDate}
         </span>
       ),
@@ -150,7 +150,7 @@ export default function BuyersPage() {
           return (
             <div className="flex items-center gap-1.5">
               <div className="relative">
-                <span className="absolute left-2 top-1/2 -translate-y-1/2 text-xs font-semibold text-[#5A586E]">
+                <span className="absolute left-2 top-1/2 -translate-y-1/2 text-[13px] font-semibold text-[#5A586E]">
                   ₹
                 </span>
                 <input
@@ -168,7 +168,7 @@ export default function BuyersPage() {
                     }
                   }}
                   placeholder="Rate"
-                  className="w-20 h-7 pl-5 pr-1.5 text-xs font-tabular bg-white border border-[#4E45D5] rounded focus:outline-none ring-1 ring-[#4E45D5]/20"
+                  className="w-20 h-7 pl-5 pr-1.5 text-[13px] font-tabular bg-white border border-[#4E45D5] rounded focus:outline-none ring-1 ring-[#4E45D5]/20"
                   autoFocus
                 />
               </div>

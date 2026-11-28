@@ -64,10 +64,8 @@ export default function Pagination({
           type="button"
           onClick={() => onPageChange(currentPage - 1)}
           disabled={!canPrev}
-          className={`h-9 px-3 rounded-lg border text-xs font-medium inline-flex items-center gap-1.5 transition-all ${
-            canPrev
-              ? 'border-[#E2E1EC] bg-white text-[#100E26] hover:bg-[#F7F7FB] active:bg-[#ECEBF5]'
-              : 'border-[#E2E1EC]/60 bg-[#F7F7FB] text-[#9493A8] cursor-not-allowed opacity-60'
+          className={`btn-secondary !h-9 !px-3 !text-xs ${
+            canPrev ? '' : 'opacity-60 !cursor-not-allowed hover:!bg-white'
           }`}
           aria-label="Previous page"
         >
@@ -94,11 +92,11 @@ export default function Pagination({
                 key={`page-${page}`}
                 type="button"
                 onClick={() => onPageChange(Number(page))}
-                className={`w-9 h-9 rounded-lg text-xs font-semibold font-tabular transition-all ${
+                className={
                   isCurrent
-                    ? 'bg-[#4E45D5] text-white shadow-xs'
-                    : 'border border-[#E2E1EC] bg-white text-[#100E26] hover:bg-[#F7F7FB]'
-                }`}
+                    ? 'btn-primary !h-9 !w-9 !px-0 !text-xs font-semibold font-tabular shadow-xs'
+                    : 'btn-secondary !h-9 !w-9 !px-0 !text-xs font-semibold font-tabular'
+                }
                 aria-label={`Page ${page}`}
                 aria-current={isCurrent ? 'page' : undefined}
               >
@@ -113,10 +111,8 @@ export default function Pagination({
           type="button"
           onClick={() => onPageChange(currentPage + 1)}
           disabled={!canNext}
-          className={`h-9 px-3 rounded-lg border text-xs font-medium inline-flex items-center gap-1.5 transition-all ${
-            canNext
-              ? 'border-[#E2E1EC] bg-white text-[#100E26] hover:bg-[#F7F7FB] active:bg-[#ECEBF5]'
-              : 'border-[#E2E1EC]/60 bg-[#F7F7FB] text-[#9493A8] cursor-not-allowed opacity-60'
+          className={`btn-secondary !h-9 !px-3 !text-xs ${
+            canNext ? '' : 'opacity-60 !cursor-not-allowed hover:!bg-white'
           }`}
           aria-label="Next page"
         >

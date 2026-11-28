@@ -124,7 +124,7 @@ export default function Sidebar({
               >
                 TexLoom
               </span>
-              <span className="text-[10px] uppercase tracking-wider text-[#A9A7C0] mt-1 font-semibold">
+              <span className="text-xs tracking-wide text-[#A9A7C0] mt-0.5 font-medium">
                 Wholesale Seller
               </span>
             </div>
@@ -135,7 +135,7 @@ export default function Sidebar({
         <button
           type="button"
           onClick={onCloseMobile}
-          className="md:hidden p-1.5 rounded-lg text-[#A9A7C0] hover:text-white hover:bg-[#17142F] transition-colors"
+          className="md:hidden btn-icon inline-flex items-center justify-center p-1.5 rounded-lg text-[#A9A7C0] hover:text-white hover:bg-[#17142F]"
           aria-label="Close sidebar drawer"
         >
           <X className="w-5 h-5" />
@@ -203,7 +203,7 @@ export default function Sidebar({
               <button
                 type="button"
                 onClick={() => setSettingsOpen(!settingsOpen)}
-                className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium transition-all ${
+                className={`btn-ghost flex items-center justify-between w-full px-3 py-2.5 rounded-xl text-sm font-medium ${
                   isSettingsActive
                     ? 'bg-[#17142F] text-white font-semibold'
                     : 'text-[#CBC9D9] hover:text-white hover:bg-[#17142F]'
@@ -268,9 +268,9 @@ export default function Sidebar({
               onCloseMobile();
               setShowLogoutConfirm(true);
             }}
-            className={`flex items-center gap-3.5 rounded-xl text-sm font-medium text-[#F43F5E] hover:text-white hover:bg-[#E11D48]/15 transition-all ${
+            className={`btn-ghost flex items-center gap-3.5 rounded-xl text-sm font-medium text-[#F43F5E] hover:text-white hover:bg-[#E11D48]/15 ${
               collapsed
-                ? 'justify-center h-11 w-11 mx-auto'
+                ? 'justify-center h-10 w-10 px-0 mx-auto'
                 : 'w-full px-3 py-2.5'
             }`}
             title={collapsed ? 'Logout' : undefined}
@@ -288,8 +288,8 @@ export default function Sidebar({
           <button
             type="button"
             onClick={onToggleCollapse}
-            className={`h-9 rounded-lg text-[#A9A7C0] hover:text-white hover:bg-[#17142F] transition-all flex items-center justify-center ${
-              collapsed ? 'w-full' : 'w-full gap-2 px-3 justify-between'
+            className={`btn-ghost flex items-center h-9 rounded-lg text-[#A9A7C0] hover:text-white hover:bg-[#17142F] w-full ${
+              collapsed ? 'justify-center px-0' : 'justify-between px-3 gap-2'
             }`}
             title={collapsed ? 'Expand sidebar (260px)' : 'Collapse sidebar (72px)'}
             aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}

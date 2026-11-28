@@ -59,10 +59,10 @@ export default function Header({
           <button
             type="button"
             onClick={onToggleMobileSidebar}
-            className="md:hidden h-10 w-10 rounded-lg border border-[#E2E1EC] flex items-center justify-center text-[#5A586E] hover:text-[#100E26] hover:bg-[#F7F7FB] transition-colors"
+            className="md:hidden btn-secondary !w-10 !px-0"
             aria-label="Open mobile navigation"
           >
-            <Menu className="w-5 h-5" />
+            <Menu className="w-5 h-5 text-[#5A586E]" />
           </button>
 
           {/* Breadcrumb */}
@@ -104,12 +104,12 @@ export default function Header({
           <button
             type="button"
             onClick={() => setIsSubscriptionOpen(true)}
-            className="h-10 px-3 sm:px-3.5 rounded-lg border border-[#4E45D5]/30 bg-[#EEF2FF] hover:bg-[#4E45D5] text-[#4E45D5] hover:text-white transition-all text-xs font-semibold inline-flex items-center gap-1.5 group shadow-xs"
+            className="btn-secondary !text-xs"
             title="Manage mill subscription and tier limits"
           >
-            <Sparkles className="w-3.5 h-3.5 text-[#4E45D5] group-hover:text-white transition-colors" />
-            <span className="hidden sm:inline">Plan:</span>
-            <span className="font-bold">{CURRENT_SELLER.planName}</span>
+            <Sparkles className="w-3.5 h-3.5 text-[#4E45D5]" />
+            <span className="hidden sm:inline text-[#5A586E] font-medium">Plan:</span>
+            <span className="font-bold text-[#4E45D5]">{CURRENT_SELLER.planName}</span>
           </button>
 
           {/* User Profile Info (Static - No Dropdown) */}
@@ -124,7 +124,7 @@ export default function Header({
               <span className="text-xs font-bold text-[#100E26] leading-tight truncate max-w-[140px] sm:max-w-[180px]">
                 {CURRENT_SELLER.name}
               </span>
-              <span className="text-[11px] text-[#5A586E] leading-tight truncate max-w-[140px] sm:max-w-[180px]">
+              <span className="text-xs text-[#5A586E] leading-tight truncate max-w-[140px] sm:max-w-[180px]">
                 {CURRENT_SELLER.email}
               </span>
             </div>

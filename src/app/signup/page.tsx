@@ -278,13 +278,6 @@ export default function SignupPage() {
                 Phone Number <span className="text-[#E11D48] mr-1">*</span>
               </label>
               <div className="flex gap-2.5">
-                {/* Country Code Pill */}
-                <div className="h-11 px-3 rounded-xl border border-[#E2E1EC] bg-white flex items-center gap-1.5 shrink-0 select-none">
-                  <span className="text-base leading-none">🇮🇳</span>
-                  <span className="text-xs font-semibold text-[#100E26]">+91</span>
-                  <ChevronDown className="w-3.5 h-3.5 text-[#9493A8]" />
-                </div>
-
                 {/* Phone Input Box */}
                 <div
                   className={`flex-1 h-11 px-3.5 rounded-xl border bg-white flex items-center gap-2.5 transition-colors ${

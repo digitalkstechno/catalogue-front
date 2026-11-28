@@ -97,7 +97,7 @@ export default function WhatsAppSharingPage() {
                   )}
                 </button>
               }
-              className="font-mono text-xs bg-[#F7F7FB] select-all cursor-text !pr-24"
+              className="font-mono text-xs select-all cursor-text"
               helperText="Direct digital swatch-book URL shared with garment manufacturers and retailers."
             />
 
@@ -114,7 +114,7 @@ export default function WhatsAppSharingPage() {
                   <span>+91</span>
                 </span>
               }
-              className="!pl-16 font-tabular"
+              className="font-tabular"
               helperText="Incoming RFQs and sample cutting requests are forwarded to this WhatsApp number."
             />
 
