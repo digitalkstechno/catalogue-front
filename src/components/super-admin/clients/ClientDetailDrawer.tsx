@@ -17,6 +17,7 @@ import {
   Receipt,
   Activity,
   LifeBuoy,
+  Smartphone,
 } from 'lucide-react';
 import CommonDrawer from '@/components/CommonDrawer';
 import StatusBadge from '@/components/StatusBadge';
@@ -438,12 +439,16 @@ export default function ClientDetailDrawer({
                     error={profileErrors.email}
                   />
                   <InputField
-                    label="Mobile"
+                    label="Phone Number"
                     required
+                    type="tel"
+                    prefixIcon={<Smartphone className="w-4 h-4 text-[#9493A8] shrink-0" />}
                     value={mobile}
                     onChange={(e) =>
                       setMobile(e.target.value.replace(/[^0-9]/g, '').slice(0, 10))
                     }
+                    placeholder="Phone number"
+                    maxLength={10}
                     error={profileErrors.mobile}
                   />
                   <InputField

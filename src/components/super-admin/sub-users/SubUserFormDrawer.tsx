@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useMemo, useState } from 'react';
-import { Clock, Hash, Mail, Phone, ShieldAlert, User } from 'lucide-react';
+import { Clock, Hash, Mail, ShieldAlert, Smartphone, User } from 'lucide-react';
 import CommonDrawer from '@/components/CommonDrawer';
 import { InputField, SearchableSelect } from '@/components/FormControls';
 import { INITIAL_CLIENT_TENANTS } from '@/lib/superAdminClientsData';
@@ -143,7 +143,7 @@ export default function SubUserFormDrawer({
     }
 
     const cleanMobile = mobileNumber.replace(/[^0-9]/g, '');
-    if (cleanMobile && cleanMobile.length < 10) {
+    if (cleanMobile && cleanMobile.length !== 10) {
       next.mobileNumber = 'Enter a valid 10-digit mobile number';
     }
 
@@ -266,15 +266,15 @@ export default function SubUserFormDrawer({
         {/* 3. Mobile Number (Optional), Role & Status */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <InputField
-            label="Mobile Number"
+            label="Phone Number"
             type="tel"
-            prefixIcon={<Phone className="w-4 h-4 text-[#9493A8]" />}
+            prefixIcon={<Smartphone className="w-4 h-4 text-[#9493A8] shrink-0" />}
             value={mobileNumber}
             onChange={(e) => {
               setMobileNumber(e.target.value.replace(/[^0-9]/g, '').slice(0, 10));
               if (errors.mobileNumber) setErrors((p) => ({ ...p, mobileNumber: '' }));
             }}
-            placeholder="Optional contact"
+            placeholder="Phone number"
             maxLength={10}
             error={errors.mobileNumber}
           />

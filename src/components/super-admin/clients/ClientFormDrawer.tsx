@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useMemo, useState } from 'react';
-import { Building2, Clock, Globe, Hash, Mail, MapPin, Phone, User } from 'lucide-react';
+import { Building2, Clock, Globe, Hash, Mail, MapPin, Smartphone, User } from 'lucide-react';
 import CommonDrawer from '@/components/CommonDrawer';
 import StatusBadge from '@/components/StatusBadge';
 import { InputField, SearchableSelect, TextareaField } from '@/components/FormControls';
@@ -45,13 +45,6 @@ const ACCOUNT_STATUS_OPTIONS: { label: string; value: ClientAccountStatus | '' }
   { label: 'Active', value: 'Active' },
   { label: 'Suspended', value: 'Suspended' },
   { label: 'Closed', value: 'Closed' },
-];
-
-const COUNTRY_CODE_OPTIONS = [
-  { label: '+91 (IN)', value: '+91' },
-  { label: '+971 (AE)', value: '+971' },
-  { label: '+1 (US)', value: '+1' },
-  { label: '+44 (UK)', value: '+44' },
 ];
 
 const GSTIN_REGEX = /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/;
@@ -138,8 +131,10 @@ export default function ClientFormDrawer({
       next.email = 'Enter a valid email address';
     }
     const cleanMobile = mobile.replace(/[^0-9]/g, '');
-    if (!cleanMobile || cleanMobile.length < 10) {
-      next.mobile = 'Valid 10-digit mobile number is required';
+    if (!cleanMobile) {
+      next.mobile = 'Phone number is required';
+    } else if (cleanMobile.length !== 10) {
+      next.mobile = 'Enter a valid 10-digit mobile number';
     }
     if (!category) next.category = 'Business Category is required';
 
@@ -354,44 +349,20 @@ export default function ClientFormDrawer({
             error={errors.email}
           />
 
-          <div>
-            <label className="block text-xs font-semibold text-[#100E26] mb-1.5">
-              Mobile Number<span className="text-[#E11D48] ml-0.5">*</span>
-            </label>
-            <div className="flex gap-2 items-start">
-              <div className="w-28 shrink-0">
-                <SearchableSelect
-                  value={countryCode}
-                  onChange={(val) => setCountryCode(val || '+91')}
-                  options={COUNTRY_CODE_OPTIONS}
-                  className="min-w-0"
-                />
-              </div>
-              <div
-                className={`flex-1 h-10 px-3 rounded-lg border bg-white flex items-center gap-2 ${
-                  errors.mobile
-                    ? 'border-[#E11D48] ring-1 ring-[#E11D48]'
-                    : 'border-[#E2E1EC] focus-within:border-[#4E45D5] focus-within:ring-1 focus-within:ring-[#4E45D5]'
-                }`}
-              >
-                <Phone className="w-4 h-4 text-[#9493A8] shrink-0" />
-                <input
-                  type="tel"
-                  value={mobile}
-                  onChange={(e) => {
-                    setMobile(e.target.value.replace(/[^0-9]/g, '').slice(0, 10));
-                    if (errors.mobile) setErrors((p) => ({ ...p, mobile: '' }));
-                  }}
-                  placeholder="10-digit mobile"
-                  maxLength={10}
-                  className="w-full h-full text-xs text-[#100E26] placeholder-[#9493A8] bg-transparent focus:outline-none"
-                />
-              </div>
-            </div>
-            {errors.mobile && (
-              <p className="text-[11px] text-[#E11D48] mt-1 font-medium">{errors.mobile}</p>
-            )}
-          </div>
+          <InputField
+            label="Phone Number"
+            required
+            type="tel"
+            prefixIcon={<Smartphone className="w-4 h-4 text-[#9493A8] shrink-0" />}
+            value={mobile}
+            onChange={(e) => {
+              setMobile(e.target.value.replace(/[^0-9]/g, '').slice(0, 10));
+              if (errors.mobile) setErrors((p) => ({ ...p, mobile: '' }));
+            }}
+            placeholder="Phone number"
+            maxLength={10}
+            error={errors.mobile}
+          />
         </div>
 
         {/* 4. Business Category & GSTIN */}

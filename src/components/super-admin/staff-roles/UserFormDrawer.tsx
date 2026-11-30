@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useMemo, useState } from 'react';
-import { Clock, Eye, EyeOff, Lock, Mail, Phone, ShieldCheck, User } from 'lucide-react';
+import { Clock, Eye, EyeOff, Lock, Mail, ShieldCheck, Smartphone, User } from 'lucide-react';
 import CommonDrawer from '@/components/CommonDrawer';
 import { InputField, SearchableSelect } from '@/components/FormControls';
 import { StaffRole, StaffUser, StaffUserStatus, isPrivilegedRole } from '@/lib/superAdminStaffData';
@@ -109,8 +109,8 @@ export default function UserFormDrawer({
       nextErrors.password = 'Password must be at least 6 characters';
     }
 
-    if (cleanPhone && cleanPhone.length < 10) {
-      nextErrors.contactNo = 'Enter a valid 10-digit contact number';
+    if (cleanPhone && cleanPhone.length !== 10) {
+      nextErrors.contactNo = 'Enter a valid 10-digit mobile number';
     }
 
     if (!roleId) {
@@ -209,15 +209,15 @@ export default function UserFormDrawer({
         />
 
         <InputField
-          label="Contact Number"
+          label="Phone Number"
           type="tel"
-          prefixIcon={<Phone className="w-4 h-4 text-[#9493A8]" />}
+          prefixIcon={<Smartphone className="w-4 h-4 text-[#9493A8] shrink-0" />}
           value={contactNo}
           onChange={(e) => {
             setContactNo(e.target.value.replace(/[^0-9]/g, '').slice(0, 10));
             if (errors.contactNo) setErrors((prev) => ({ ...prev, contactNo: '' }));
           }}
-          placeholder="10-digit mobile number"
+          placeholder="Phone number"
           maxLength={10}
           error={errors.contactNo}
         />

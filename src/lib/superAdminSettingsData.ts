@@ -129,7 +129,7 @@ export const INITIAL_PLATFORM_SETTINGS: PlatformSettingsState = {
   platformLogoUrl: '',
 
   supportEmail: 'support@texloom.in',
-  supportPhone: '+91 98250 11223',
+  supportPhone: '9825011223',
 
   defaultCurrency: 'INR',
   defaultTaxRate: '18',

@@ -13,6 +13,7 @@ import {
   PlugZap,
   Save,
   ShieldAlert,
+  Smartphone,
   UploadCloud,
   X,
 } from 'lucide-react';
@@ -128,10 +129,11 @@ export default function SuperAdminSettings() {
     } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.supportEmail.trim())) {
       nextErrors.supportEmail = 'Enter a valid support email address.';
     }
-    if (!form.supportPhone.trim()) {
+    const cleanSupportPhone = form.supportPhone.trim().replace(/[^0-9]/g, '');
+    if (!cleanSupportPhone) {
       nextErrors.supportPhone = 'Support phone number is required.';
-    } else if (form.supportPhone.replace(/\D/g, '').length < 10) {
-      nextErrors.supportPhone = 'Enter a valid support phone number.';
+    } else if (cleanSupportPhone.length !== 10) {
+      nextErrors.supportPhone = 'Enter a valid 10-digit mobile number.';
     }
     if (!form.defaultCurrency.trim()) {
       nextErrors.defaultCurrency = 'Default currency is required.';
@@ -579,9 +581,17 @@ export default function SuperAdminSettings() {
           <InputField
             label="Support Phone"
             required
+            type="tel"
+            prefixIcon={<Smartphone className="w-4 h-4 text-[#9493A8] shrink-0" />}
             value={form.supportPhone}
-            onChange={(e) => updateField('supportPhone', e.target.value)}
-            placeholder="+91 98250 11223"
+            onChange={(e) =>
+              updateField(
+                'supportPhone',
+                e.target.value.replace(/[^0-9]/g, '').slice(0, 10)
+              )
+            }
+            placeholder="Phone number"
+            maxLength={10}
             error={errors.supportPhone}
           />
 

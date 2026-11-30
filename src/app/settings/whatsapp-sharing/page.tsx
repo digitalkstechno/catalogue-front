@@ -111,16 +111,14 @@ export default function WhatsAppSharingPage() {
             {/* WhatsApp Business Number */}
             <InputField
               label="WhatsApp Business Number"
-              type="text"
+              type="tel"
               value={businessNumber}
-              onChange={(e) => setBusinessNumber(e.target.value)}
-              placeholder="98765 43210"
-              prefixIcon={
-                <span className="flex items-center gap-1 text-xs font-semibold text-[#5A586E]">
-                  <Smartphone className="w-3.5 h-3.5 text-[#9493A8]" />
-                  <span>+91</span>
-                </span>
+              onChange={(e) =>
+                setBusinessNumber(e.target.value.replace(/[^0-9]/g, '').slice(0, 10))
               }
+              placeholder="Phone number"
+              maxLength={10}
+              prefixIcon={<Smartphone className="w-4 h-4 text-[#9493A8] shrink-0" />}
               className="font-tabular"
               helperText="Incoming RFQs and sample cutting requests are forwarded to this WhatsApp number."
             />

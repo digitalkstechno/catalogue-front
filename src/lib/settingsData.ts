@@ -99,7 +99,7 @@ export const SAMPLE_PREVIEW_PRODUCTS = [
 
 export const DEFAULT_WHATSAPP_SETTINGS: WhatsAppSettings = {
   storefrontUrl: 'https://texloom.app/store/rajesh-varma-textiles',
-  businessNumber: '98765 43210',
+  businessNumber: '9876543210',
   defaultMessage: 'Namaste! Please find our wholesale textile catalogue {catalogue_name} from Rajesh Varma Textiles, Surat. Check live wholesale rates starting from {price}. View full collection and place direct orders here: {link}',
 };
 
