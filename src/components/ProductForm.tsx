@@ -25,6 +25,7 @@ import { useToast } from '@/hooks/useToast';
 import CommonDrawer from '@/components/CommonDrawer';
 import CustomSelect from '@/components/CustomSelect';
 import { InputField, SearchableSelect, TextareaField } from '@/components/FormControls';
+import { recordAuditLog } from '@/lib/superAdminAuditLogsData';
 
 interface ProductFormProps {
   initialProduct?: Product | null;
@@ -438,6 +439,15 @@ export default function ProductForm({
     if (onSaved) {
       onSaved(savedData);
     }
+
+    recordAuditLog({
+      userName: 'Rajesh Varma',
+      module: 'PRODUCT',
+      activity: initialProduct ? 'UPDATED' : 'CREATED',
+      details: initialProduct
+        ? `Product "${initialProduct.name}" (${initialProduct.designNumber}) was updated by Rajesh Varma: wholesalePrice=₹${firstRangePrice}, stock=${Number(stock)} ${effectiveUnit}`
+        : `Product "${savedData.name}" (${savedData.designNumber}) was created by Rajesh Varma at ₹${firstRangePrice}/${effectivePricingUnit}`,
+    });
 
     showToast('success', initialProduct ? 'Product updated successfully' : 'Product saved');
 

@@ -31,15 +31,15 @@ export const SUPER_ADMIN_SECTIONS: SuperAdminSection[] = [
     description: 'Configure subscription tiers, pricing, and feature limits.',
   },
   {
-    slug: 'subscriptions',
+    slug: 'subscriptions-management',
     label: 'Subscriptions',
-    path: '/super-admin/subscriptions',
+    path: '/super-admin/subscriptions-management',
     description: 'Track active subscriptions, trials, renewals, and plan upgrades.',
   },
   {
     slug: 'payments-invoices',
     label: 'Payments & Invoices',
-    path: '/super-admin/payments-invoices',
+    path: '/super-admin/payments-transaction',
     description: 'Monitor transactions, GST invoices, payouts, and failed charges.',
   },
   {

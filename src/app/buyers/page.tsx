@@ -8,6 +8,7 @@ import BuyerDetailsDrawer from '@/components/BuyerDetailsDrawer';
 import { Buyer, TableColumn } from '@/types';
 import { INITIAL_BUYERS } from '@/lib/buyersData';
 import { useToast } from '@/hooks/useToast';
+import { recordAuditLog } from '@/lib/superAdminAuditLogsData';
 
 export default function BuyersPage() {
   const { showToast } = useToast();
@@ -47,6 +48,15 @@ export default function BuyersPage() {
 
   // Common rate updater for inline & drawer
   const updateBuyerRate = (buyerId: string, newRate: number | undefined, message = 'Buyer rate saved') => {
+    const targetBuyer = buyersList.find((b) => b.id === buyerId);
+    recordAuditLog({
+      userName: 'Rajesh Varma',
+      module: 'BUYER',
+      activity: 'UPDATED',
+      details: `Buyer "${targetBuyer?.name || buyerId}" custom rate was updated by Rajesh Varma: customRate changed from "${
+        targetBuyer?.customRate != null ? `₹${targetBuyer.customRate}` : 'Default'
+      }" to "${newRate != null ? `₹${newRate}` : 'Default'}"`,
+    });
     setBuyersList((prev) =>
       prev.map((b) => (b.id === buyerId ? { ...b, customRate: newRate } : b))
     );

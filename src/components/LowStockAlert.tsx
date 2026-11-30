@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import { AlertTriangle, Sliders, Check } from 'lucide-react';
 import { StockItem } from '@/types';
 import { useToast } from '@/hooks/useToast';
+import { recordAuditLog } from '@/lib/superAdminAuditLogsData';
 
 interface LowStockAlertProps {
   threshold: number;
@@ -30,6 +31,12 @@ export default function LowStockAlert({
       return;
     }
     onSaveThreshold(num);
+    recordAuditLog({
+      userName: 'Rajesh Varma',
+      module: 'STOCK',
+      activity: 'UPDATED',
+      details: `Low stock threshold was updated by Rajesh Varma: threshold changed from ${threshold} to ${num}`,
+    });
     showToast('success', 'Threshold updated');
   };
 

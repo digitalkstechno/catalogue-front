@@ -2,7 +2,16 @@ import { notFound } from 'next/navigation';
 import PageHeader from '@/components/PageHeader';
 import { SUPER_ADMIN_SECTIONS } from '@/lib/superAdminConfig';
 
-const DEDICATED_SECTIONS = new Set(['overview', 'subscriptions', 'payments-invoices']);
+const DEDICATED_SECTIONS = new Set([
+  'overview',
+  'subscriptions',
+  'payments-invoices',
+  'support',
+  'usage-limits',
+  'notifications',
+  'settings',
+  'audit-logs',
+]);
 
 export function generateStaticParams() {
   return SUPER_ADMIN_SECTIONS.filter((sec) => !DEDICATED_SECTIONS.has(sec.slug)).map((sec) => ({

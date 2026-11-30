@@ -27,6 +27,7 @@ import { StockItem } from '@/types';
 import { INITIAL_STOCK } from '@/lib/stockData';
 import { INITIAL_PRODUCTS } from '@/lib/productsData';
 import { INITIAL_CATALOGUES } from '@/lib/catalogueData';
+import { recordAuditLog } from '@/lib/superAdminAuditLogsData';
 
 export interface InventoryItem {
   id: string;
@@ -439,6 +440,12 @@ export default function StockPage() {
   // Confirm Delete Item
   const handleConfirmDelete = () => {
     if (itemToDelete) {
+      recordAuditLog({
+        userName: 'Rajesh Varma',
+        module: 'STOCK',
+        activity: 'DELETED',
+        details: `Inventory item "${itemToDelete.name}" (${itemToDelete.designNumber || itemToDelete.id}) was deleted by Rajesh Varma`,
+      });
       setItems((prev) => prev.filter((i) => i.id !== itemToDelete.id));
       setSelectedIds((prev) => prev.filter((id) => id !== itemToDelete.id));
       showToast('success', `${itemToDelete.name} removed from inventory`);

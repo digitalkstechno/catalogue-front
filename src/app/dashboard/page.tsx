@@ -25,6 +25,7 @@ import {
 import { INITIAL_ORDERS } from '@/lib/ordersData';
 import { TableColumn, DashboardOrder, Order } from '@/types';
 import { triggerToast } from '@/hooks/useToast';
+import { recordAuditLog } from '@/lib/superAdminAuditLogsData';
 
 function mapDashboardOrderToOrder(dashOrder: DashboardOrder, existingOrders: Order[]): Order {
   const cleanId = dashOrder.orderId.replace(/^#/, '');
@@ -102,6 +103,15 @@ export default function DashboardPage() {
     if (viewingOrder?.id === targetOrder.id) {
       setViewingOrder({ ...viewingOrder, status: newStatus, remark: updatedRemark });
     }
+
+    recordAuditLog({
+      userName: 'Rajesh Varma',
+      module: 'ORDER',
+      activity: 'STATUS CHANGED',
+      details: `Order "${targetOrder.id}" (${targetOrder.buyerName}) was updated by Rajesh Varma: status changed from "${targetOrder.status}" to "${newStatus}"${
+        updatedRemark ? ` (Remark: ${updatedRemark})` : ''
+      }`,
+    });
 
     triggerToast(actionType === 'accept' ? 'success' : 'error', `Order ${newStatus}`);
     setIsModalOpen(false);

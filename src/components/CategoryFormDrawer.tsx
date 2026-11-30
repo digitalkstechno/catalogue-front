@@ -6,6 +6,7 @@ import ImageUpload from '@/components/ImageUpload';
 import { InputField } from '@/components/FormControls';
 import { Category } from '@/types';
 import { useToast } from '@/hooks/useToast';
+import { recordAuditLog } from '@/lib/superAdminAuditLogsData';
 
 interface CategoryFormDrawerProps {
   open: boolean;
@@ -51,6 +52,15 @@ export default function CategoryFormDrawer({
       showToast('error', 'Category name is required');
       return;
     }
+
+    recordAuditLog({
+      userName: 'Rajesh Varma',
+      module: 'CATEGORY',
+      activity: category ? 'UPDATED' : 'CREATED',
+      details: category
+        ? `Category "${category.name}" was updated by Rajesh Varma: name="${formName.trim()}", status="${formStatus}", visibleOnStorefront=${formVisible}`
+        : `Category "${formName.trim()}" was created by Rajesh Varma`,
+    });
 
     showToast(
       'success',

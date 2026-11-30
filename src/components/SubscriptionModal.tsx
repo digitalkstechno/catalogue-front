@@ -5,6 +5,7 @@ import { X, Check, ArrowLeft, ShieldCheck, Sparkles, Building2 } from 'lucide-re
 import { SUBSCRIPTION_PLANS, formatCurrencyINR } from '@/lib/sampleData';
 import { Plan } from '@/types';
 import { triggerToast } from '@/hooks/useToast';
+import { recordAuditLog } from '@/lib/superAdminAuditLogsData';
 
 interface SubscriptionModalProps {
   isOpen: boolean;
@@ -30,6 +31,14 @@ export default function SubscriptionModal({
   };
 
   const handleConfirm = () => {
+    recordAuditLog({
+      userName: 'Rajesh Varma',
+      module: 'SUBSCRIPTION',
+      activity: 'UPDATED',
+      details: `Seller subscription was updated by Rajesh Varma: activated plan "${selectedPlan.name}" (${formatCurrencyINR(
+        totalAmount
+      )} incl. GST)`,
+    });
     triggerToast(
       'success',
       'Subscription Activated',

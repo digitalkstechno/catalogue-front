@@ -1,19 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import {
-  RefreshCw,
-  ArrowUpDown,
-  CalendarPlus,
-  Percent,
-  PauseCircle,
-  PlayCircle,
-  Ban,
-  Receipt,
-  History,
-  FileText,
-  CreditCard,
-} from 'lucide-react';
+import { Receipt, History, FileText } from 'lucide-react';
 import CommonDrawer from '@/components/CommonDrawer';
 import StatusBadge from '@/components/StatusBadge';
 import {
@@ -23,36 +11,23 @@ import {
   getSubscriptionStatusVariant,
 } from '@/lib/superAdminSubscriptionsData';
 import { formatCurrencyINR } from '@/lib/sampleData';
-import { SubscriptionActionKind } from './SubscriptionActionModal';
 
 interface SubscriptionDetailsDrawerProps {
   subscription: SubscriptionRecord | null;
   initialTab?: 'overview' | 'invoices' | 'audit';
   onClose: () => void;
-  onTriggerAction: (
-    kind: SubscriptionActionKind,
-    sub: SubscriptionRecord
-  ) => void;
 }
 
 export default function SubscriptionDetailsDrawer({
   subscription,
   initialTab = 'overview',
   onClose,
-  onTriggerAction,
 }: SubscriptionDetailsDrawerProps) {
   const [activeTab, setActiveTab] = useState<'overview' | 'invoices' | 'audit'>(
     initialTab
   );
 
   if (!subscription) return null;
-
-  const isPaused = subscription.subscriptionStatus === 'Suspended';
-  const isCancelled = subscription.subscriptionStatus === 'Cancelled';
-  const canRecordPayment =
-    subscription.paymentStatus === 'Pending' ||
-    subscription.paymentStatus === 'Failed' ||
-    subscription.paymentStatus === 'Partially Paid';
 
   const discountLabel =
     subscription.discountType === 'None'
@@ -68,6 +43,7 @@ export default function SubscriptionDetailsDrawer({
       title={`${subscription.id} — ${subscription.clientName}`}
       description={`${subscription.planName} · ${subscription.billingCycle} · Assigned by ${subscription.assignedBy}`}
       width="2xl"
+      cancelText="Close"
       footerActions={
         <div className="flex flex-wrap items-center gap-2">
           <StatusBadge
@@ -86,83 +62,7 @@ export default function SubscriptionDetailsDrawer({
       }
     >
       <div className="space-y-5">
-        {/* Action Bar */}
-        <div className="flex flex-wrap items-center gap-2 bg-[#F7F7FB] border border-[#E2E1EC] rounded-xl p-3">
-          <button
-            type="button"
-            onClick={() => onTriggerAction('renew', subscription)}
-            className="h-8 px-3 rounded-lg border border-[#E2E1EC] bg-white hover:bg-[#EEF2FF] text-xs font-semibold text-[#100E26] inline-flex items-center gap-1.5 transition-colors"
-          >
-            <RefreshCw className="w-3.5 h-3.5 text-[#4E45D5]" />
-            Renew
-          </button>
-
-          <button
-            type="button"
-            onClick={() => onTriggerAction('change_plan', subscription)}
-            className="h-8 px-3 rounded-lg border border-[#E2E1EC] bg-white hover:bg-[#EEF2FF] text-xs font-semibold text-[#100E26] inline-flex items-center gap-1.5 transition-colors"
-          >
-            <ArrowUpDown className="w-3.5 h-3.5 text-[#4E45D5]" />
-            Upgrade / Downgrade
-          </button>
-
-          <button
-            type="button"
-            onClick={() => onTriggerAction('extend', subscription)}
-            className="h-8 px-3 rounded-lg border border-[#E2E1EC] bg-white hover:bg-[#EEF2FF] text-xs font-semibold text-[#100E26] inline-flex items-center gap-1.5 transition-colors"
-          >
-            <CalendarPlus className="w-3.5 h-3.5 text-[#4E45D5]" />
-            Extend Expiry
-          </button>
-
-          <button
-            type="button"
-            onClick={() => onTriggerAction('discount', subscription)}
-            className="h-8 px-3 rounded-lg border border-[#E2E1EC] bg-white hover:bg-[#EEF2FF] text-xs font-semibold text-[#100E26] inline-flex items-center gap-1.5 transition-colors"
-          >
-            <Percent className="w-3.5 h-3.5 text-[#4E45D5]" />
-            Apply Discount
-          </button>
-
-          {!isCancelled && (
-            <button
-              type="button"
-              onClick={() => onTriggerAction('toggle_pause', subscription)}
-              className="h-8 px-3 rounded-lg border border-[#E2E1EC] bg-white hover:bg-[#FFFBEB] text-xs font-semibold text-[#100E26] inline-flex items-center gap-1.5 transition-colors"
-            >
-              {isPaused ? (
-                <PlayCircle className="w-3.5 h-3.5 text-[#047857]" />
-              ) : (
-                <PauseCircle className="w-3.5 h-3.5 text-[#B45309]" />
-              )}
-              {isPaused ? 'Resume' : 'Pause'}
-            </button>
-          )}
-
-          {canRecordPayment && (
-            <button
-              type="button"
-              onClick={() => onTriggerAction('record_payment', subscription)}
-              className="h-8 px-3 rounded-lg border border-[#A7F3D0] bg-[#ECFDF5] hover:bg-[#D1FAE5] text-xs font-semibold text-[#047857] inline-flex items-center gap-1.5 transition-colors"
-            >
-              <CreditCard className="w-3.5 h-3.5" />
-              Verify / Complimentary Pay
-            </button>
-          )}
-
-          {!isCancelled && (
-            <button
-              type="button"
-              onClick={() => onTriggerAction('cancel', subscription)}
-              className="h-8 px-3 rounded-lg border border-[#FECDD3] bg-[#FFF1F2] hover:bg-[#FFE4E6] text-xs font-semibold text-[#BE123C] inline-flex items-center gap-1.5 transition-colors ml-auto"
-            >
-              <Ban className="w-3.5 h-3.5" />
-              Cancel Subscription
-            </button>
-          )}
-        </div>
-
-        {/* Navigation Tabs */}
+        {/* Read-Only Navigation Tabs */}
         <div
           role="tablist"
           aria-label="Subscription detail tabs"
@@ -214,7 +114,7 @@ export default function SubscriptionDetailsDrawer({
           </button>
         </div>
 
-        {/* Tab 1: Complete 17-Field Record */}
+        {/* Tab 1: Complete 17-Field Record (Read-Only) */}
         {activeTab === 'overview' && (
           <div className="space-y-4">
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">

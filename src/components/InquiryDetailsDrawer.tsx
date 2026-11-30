@@ -5,6 +5,7 @@ import CommonDrawer from '@/components/CommonDrawer';
 import StatusBadge from '@/components/StatusBadge';
 import { Inquiry } from '@/types';
 import { useToast } from '@/hooks/useToast';
+import { recordAuditLog } from '@/lib/superAdminAuditLogsData';
 
 interface InquiryDetailsDrawerProps {
   open: boolean;
@@ -27,6 +28,12 @@ export default function InquiryDetailsDrawer({
 
   const handleMarkAsSolved = () => {
     onMarkSolved?.(inquiry.id);
+    recordAuditLog({
+      userName: 'Rajesh Varma',
+      module: 'INQUIRY',
+      activity: 'STATUS CHANGED',
+      details: `Inquiry "${inquiry.id}" from "${inquiry.buyerName}" was updated by Rajesh Varma: status changed from "${inquiry.status}" to "solved"`,
+    });
     showToast('success', 'Inquiry marked as solved');
     onClose();
   };

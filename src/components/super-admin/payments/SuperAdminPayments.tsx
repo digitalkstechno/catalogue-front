@@ -27,7 +27,8 @@ import {
 } from '@/lib/superAdminPaymentsData';
 import RecordOfflinePaymentDrawer from './RecordOfflinePaymentDrawer';
 import TransactionDetailsDrawer from './TransactionDetailsDrawer';
-import InitiateRefundModal from './InitiateRefundModal';
+import InitiateRefundDrawer from './InitiateRefundDrawer';
+import { recordAuditLog } from '@/lib/superAdminAuditLogsData';
 
 const CURRENT_ADMIN_NAME = 'Vikram Mehta (Super Admin)';
 
@@ -82,6 +83,14 @@ export default function SuperAdminPayments() {
   const handleSaveOfflinePayment = (record: PaymentTransactionRecord) => {
     setTransactions((prev) => [record, ...prev]);
     setIsOfflineOpen(false);
+    recordAuditLog({
+      userName: 'Vikram Mehta',
+      module: 'PAYMENT',
+      activity: 'CREATED',
+      details: `Offline payment "${record.transactionId}" (${record.clientName}) of ${formatCurrencyINR(
+        record.amount
+      )} via ${record.paymentMethod} was recorded by Vikram Mehta for ${record.subscriptionId}`,
+    });
     showToast(
       'success',
       'Offline payment recorded',
@@ -107,6 +116,19 @@ export default function SuperAdminPayments() {
   };
 
   const handleConfirmRefund = (updated: PaymentTransactionRecord) => {
+    const previous = transactions.find(
+      (item) => item.transactionId === updated.transactionId
+    );
+    recordAuditLog({
+      userName: 'Vikram Mehta',
+      module: 'PAYMENT',
+      activity: 'REFUNDED',
+      details: `Payment "${updated.transactionId}" (${updated.clientName}) was updated by Vikram Mehta: status changed from "${
+        previous?.status || 'Success'
+      }" to "${updated.status}", refundedAmount changed from "${formatCurrencyINR(
+        previous?.refundedAmount || 0
+      )}" to "${formatCurrencyINR(updated.refundedAmount || 0)}"`,
+    });
     setTransactions((prev) =>
       prev.map((item) =>
         item.transactionId === updated.transactionId ? updated : item
@@ -359,7 +381,7 @@ export default function SuperAdminPayments() {
         onInitiateRefund={(txn) => setRefundTarget(txn)}
       />
 
-      <InitiateRefundModal
+      <InitiateRefundDrawer
         key={refundTarget?.transactionId ?? 'none'}
         isOpen={Boolean(refundTarget)}
         transaction={refundTarget}
