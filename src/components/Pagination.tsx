@@ -51,7 +51,7 @@ export default function Pagination({
       className={`flex flex-col sm:flex-row items-center justify-between gap-4 py-3.5 px-4 bg-white border-t border-[#E2E1EC] ${className}`}
     >
       {/* Left: Showing X to Y of N records */}
-      <div className="text-sm text-[#5A586E] font-medium font-tabular">
+      <div className="text-[14px] text-[#5A586E] font-medium font-tabular">
         Showing <span className="font-semibold text-[#100E26]">{startItem}</span> to{' '}
         <span className="font-semibold text-[#100E26]">{endItem}</span> of{' '}
         <span className="font-semibold text-[#100E26]">{totalRecords}</span> records
@@ -70,7 +70,6 @@ export default function Pagination({
           aria-label="Previous page"
         >
           <ChevronLeft className="w-3.5 h-3.5" />
-          <span>Previous</span>
         </button>
 
         {/* Page number buttons */}
@@ -116,7 +115,6 @@ export default function Pagination({
           }`}
           aria-label="Next page"
         >
-          <span>Next</span>
           <ChevronRight className="w-3.5 h-3.5" />
         </button>
 

@@ -31,6 +31,7 @@ import {
   BarChart3,
   ShieldCheck,
   ScrollText,
+  CreditCard,
 } from 'lucide-react';
 import ConfirmationModal from '@/components/ConfirmationModal';
 import { triggerToast } from '@/hooks/useToast';
@@ -56,6 +57,8 @@ const SUPER_ADMIN_ICON_MAP: Record<string, React.ComponentType<{ className?: str
   'sub-users': Users,
   plans: Sparkles,
   subscriptions: BadgeCheck,
+  'subscription-Plan': CreditCard,
+  'subscription-management': CreditCard,
   'payments-invoices': Receipt,
   'usage-limits': Gauge,
   support: LifeBuoy,
@@ -88,6 +91,11 @@ const SETTINGS_SUB_ITEMS: NavItemConfig[] = [
   { label: 'WhatsApp Sharing', path: '/settings/whatsapp-sharing', icon: Share2 },
 ];
 
+const STAFF_ROLES_SUB_ITEMS: NavItemConfig[] = [
+  { label: 'Roles', path: '/super-admin/staff-roles/roles', icon: ShieldCheck },
+  { label: 'Users', path: '/super-admin/staff-roles/users', icon: Users },
+];
+
 function CollapsedTooltip({ label }: { label: string }) {
   return (
     <div className="hidden md:group-hover:block absolute left-full ml-3 top-1/2 -translate-y-1/2 z-50 pointer-events-none transition-opacity">
@@ -110,6 +118,8 @@ export default function Sidebar({
   const isSuperAdmin = variant === 'super-admin';
   const isSettingsActive = !isSuperAdmin && pathname.startsWith('/settings');
   const [settingsOpen, setSettingsOpen] = React.useState(isSettingsActive);
+  const isStaffRolesActive = isSuperAdmin && pathname.startsWith('/super-admin/staff-roles');
+  const [staffRolesOpen, setStaffRolesOpen] = React.useState(isStaffRolesActive);
   const [showLogoutConfirm, setShowLogoutConfirm] = React.useState(false);
 
   const navItems = isSuperAdmin ? SUPER_ADMIN_NAV_ITEMS : PRIMARY_NAV_ITEMS;
@@ -119,6 +129,12 @@ export default function Sidebar({
       setSettingsOpen(true);
     }
   }, [isSettingsActive]);
+
+  React.useEffect(() => {
+    if (isStaffRolesActive) {
+      setStaffRolesOpen(true);
+    }
+  }, [isStaffRolesActive]);
 
   const isLinkActive = (path: string) => {
     return pathname === path || pathname.startsWith(path + '/');
@@ -183,6 +199,82 @@ export default function Sidebar({
       {/* Navigation List */}
       <nav className="flex-1 overflow-y-auto overflow-x-hidden px-3 py-4 space-y-1.5 scrollbar-none [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {navItems.map((item) => {
+          if (isSuperAdmin && item.path === '/super-admin/staff-roles') {
+            const Icon = item.icon;
+            return (
+              <div key={item.path} className="relative group">
+                {collapsed ? (
+                  <div className="relative group">
+                    <Link
+                      href="/super-admin/staff-roles/roles"
+                      onClick={onCloseMobile}
+                      title="Staff & Roles"
+                      className={`flex items-center justify-center h-11 w-11 mx-auto rounded-xl text-sm font-medium transition-all ${getItemClass(
+                        isStaffRolesActive
+                      )}`}
+                    >
+                      <Icon
+                        className={`w-5 h-5 shrink-0 ${isStaffRolesActive ? 'text-white' : 'text-[#A9A7C0] group-hover:text-white'
+                          }`}
+                      />
+                    </Link>
+                    <CollapsedTooltip label="Staff & Roles" />
+                  </div>
+                ) : (
+                  <div>
+                    <button
+                      type="button"
+                      onClick={() => setStaffRolesOpen(!staffRolesOpen)}
+                      className={`btn-ghost flex items-center justify-between w-full px-3 py-2.5 rounded-xl text-sm font-medium ${isStaffRolesActive
+                        ? 'bg-[#17142F] text-white font-semibold'
+                        : 'text-[#CBC9D9] hover:text-white hover:bg-[#17142F]'
+                        }`}
+                    >
+                      <div className="flex items-center gap-3.5 min-w-0">
+                        <Icon
+                          className={`w-5 h-5 shrink-0 ${isStaffRolesActive ? 'text-[#6860EF]' : 'text-[#A9A7C0]'
+                            }`}
+                        />
+                        <span className="truncate">{item.label}</span>
+                      </div>
+                      <ChevronDown
+                        className={`w-4 h-4 shrink-0 text-[#A9A7C0] transition-transform duration-200 ${staffRolesOpen ? 'rotate-180' : ''
+                          }`}
+                      />
+                    </button>
+
+                    {staffRolesOpen && (
+                      <div className="mt-1 space-y-1 pl-3">
+                        {STAFF_ROLES_SUB_ITEMS.map((sub) => {
+                          const isSubActive = isLinkActive(sub.path);
+                          const SubIcon = sub.icon;
+
+                          return (
+                            <Link
+                              key={sub.path}
+                              href={sub.path}
+                              onClick={onCloseMobile}
+                              className={`flex items-center gap-2.5 pl-6 pr-3 py-2 rounded-lg text-xs font-medium transition-all ${isSubActive
+                                ? 'bg-[#4E45D5] text-white shadow-xs font-semibold'
+                                : 'text-[#CBC9D9] hover:text-white hover:bg-[#17142F]'
+                                }`}
+                            >
+                              <SubIcon
+                                className={`w-3.5 h-3.5 shrink-0 ${isSubActive ? 'text-white' : 'text-[#A9A7C0]'
+                                  }`}
+                              />
+                              <span className="truncate">{sub.label}</span>
+                            </Link>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+            );
+          }
+
           const active = isLinkActive(item.path);
           const Icon = item.icon;
 
@@ -197,9 +289,8 @@ export default function Sidebar({
                 )} ${collapsed ? 'justify-center px-0 h-11 w-11 mx-auto' : ''}`}
               >
                 <Icon
-                  className={`w-5 h-5 shrink-0 transition-transform ${
-                    active ? 'text-white' : 'text-[#A9A7C0] group-hover:text-white'
-                  }`}
+                  className={`w-5 h-5 shrink-0 transition-transform ${active ? 'text-white' : 'text-[#A9A7C0] group-hover:text-white'
+                    }`}
                 />
 
                 {!collapsed && (
@@ -215,86 +306,80 @@ export default function Sidebar({
 
         {/* Expandable Settings Item (Seller only; Super Admin has Settings in navItems) */}
         {!isSuperAdmin && (
-        <div className="relative group pt-1">
-          {collapsed ? (
-            /* Collapsed icon rail: Settings shows only icon with tooltip, clicks to /settings/catalogue-templates */
-            <div className="relative group">
-              <Link
-                href="/settings/catalogue-templates"
-                onClick={onCloseMobile}
-                title="Settings"
-                className={`flex items-center justify-center h-11 w-11 mx-auto rounded-xl text-sm font-medium transition-all ${getItemClass(
-                  isSettingsActive
-                )}`}
-              >
-                <Settings
-                  className={`w-5 h-5 shrink-0 ${
-                    isSettingsActive ? 'text-white' : 'text-[#A9A7C0] group-hover:text-white'
-                  }`}
-                />
-              </Link>
+          <div className="relative group pt-1">
+            {collapsed ? (
+              /* Collapsed icon rail: Settings shows only icon with tooltip, clicks to /settings/catalogue-templates */
+              <div className="relative group">
+                <Link
+                  href="/settings/catalogue-templates"
+                  onClick={onCloseMobile}
+                  title="Settings"
+                  className={`flex items-center justify-center h-11 w-11 mx-auto rounded-xl text-sm font-medium transition-all ${getItemClass(
+                    isSettingsActive
+                  )}`}
+                >
+                  <Settings
+                    className={`w-5 h-5 shrink-0 ${isSettingsActive ? 'text-white' : 'text-[#A9A7C0] group-hover:text-white'
+                      }`}
+                  />
+                </Link>
 
-              <CollapsedTooltip label="Settings" />
-            </div>
-          ) : (
-            /* Expanded & Mobile: Settings row toggles submenu */
-            <div>
-              <button
-                type="button"
-                onClick={() => setSettingsOpen(!settingsOpen)}
-                className={`btn-ghost flex items-center justify-between w-full px-3 py-2.5 rounded-xl text-sm font-medium ${
-                  isSettingsActive
+                <CollapsedTooltip label="Settings" />
+              </div>
+            ) : (
+              /* Expanded & Mobile: Settings row toggles submenu */
+              <div>
+                <button
+                  type="button"
+                  onClick={() => setSettingsOpen(!settingsOpen)}
+                  className={`btn-ghost flex items-center justify-between w-full px-3 py-2.5 rounded-xl text-sm font-medium ${isSettingsActive
                     ? 'bg-[#17142F] text-white font-semibold'
                     : 'text-[#CBC9D9] hover:text-white hover:bg-[#17142F]'
-                }`}
-              >
-                <div className="flex items-center gap-3.5">
-                  <Settings
-                    className={`w-5 h-5 shrink-0 ${
-                      isSettingsActive ? 'text-[#6860EF]' : 'text-[#A9A7C0]'
                     }`}
+                >
+                  <div className="flex items-center gap-3.5">
+                    <Settings
+                      className={`w-5 h-5 shrink-0 ${isSettingsActive ? 'text-[#6860EF]' : 'text-[#A9A7C0]'
+                        }`}
+                    />
+                    <span>Settings</span>
+                  </div>
+                  <ChevronDown
+                    className={`w-4 h-4 text-[#A9A7C0] transition-transform duration-200 ${settingsOpen ? 'rotate-180' : ''
+                      }`}
                   />
-                  <span>Settings</span>
-                </div>
-                <ChevronDown
-                  className={`w-4 h-4 text-[#A9A7C0] transition-transform duration-200 ${
-                    settingsOpen ? 'rotate-180' : ''
-                  }`}
-                />
-              </button>
+                </button>
 
-              {/* Submenu with 2 items */}
-              {settingsOpen && (
-                <div className="mt-1 space-y-1 pl-3">
-                  {SETTINGS_SUB_ITEMS.map((sub) => {
-                    const isSubActive = isLinkActive(sub.path);
-                    const SubIcon = sub.icon;
+                {/* Submenu with 2 items */}
+                {settingsOpen && (
+                  <div className="mt-1 space-y-1 pl-3">
+                    {SETTINGS_SUB_ITEMS.map((sub) => {
+                      const isSubActive = isLinkActive(sub.path);
+                      const SubIcon = sub.icon;
 
-                    return (
-                      <Link
-                        key={sub.path}
-                        href={sub.path}
-                        onClick={onCloseMobile}
-                        className={`flex items-center gap-2.5 pl-6 pr-3 py-2 rounded-lg text-xs font-medium transition-all ${
-                          isSubActive
+                      return (
+                        <Link
+                          key={sub.path}
+                          href={sub.path}
+                          onClick={onCloseMobile}
+                          className={`flex items-center gap-2.5 pl-6 pr-3 py-2 rounded-lg text-xs font-medium transition-all ${isSubActive
                             ? 'bg-[#4E45D5] text-white shadow-xs font-semibold'
                             : 'text-[#CBC9D9] hover:text-white hover:bg-[#17142F]'
-                        }`}
-                      >
-                        <SubIcon
-                          className={`w-3.5 h-3.5 shrink-0 ${
-                            isSubActive ? 'text-white' : 'text-[#A9A7C0]'
-                          }`}
-                        />
-                        <span className="truncate">{sub.label}</span>
-                      </Link>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
-          )}
-        </div>
+                            }`}
+                        >
+                          <SubIcon
+                            className={`w-3.5 h-3.5 shrink-0 ${isSubActive ? 'text-white' : 'text-[#A9A7C0]'
+                              }`}
+                          />
+                          <span className="truncate">{sub.label}</span>
+                        </Link>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
         )}
       </nav>
 
@@ -308,11 +393,10 @@ export default function Sidebar({
               onCloseMobile();
               setShowLogoutConfirm(true);
             }}
-            className={`btn-ghost flex items-center gap-3.5 rounded-xl text-sm font-medium text-[#F43F5E] hover:text-white hover:bg-[#E11D48]/15 ${
-              collapsed
-                ? 'justify-center h-10 w-10 px-0 mx-auto'
-                : 'w-full px-3 py-2.5'
-            }`}
+            className={`btn-ghost flex items-center gap-3.5 rounded-xl text-sm font-medium text-[#F43F5E] hover:text-white hover:bg-[#E11D48]/15 ${collapsed
+              ? 'justify-center h-10 w-10 px-0 mx-auto'
+              : 'w-full px-3 py-2.5'
+              }`}
             title={collapsed ? 'Logout' : undefined}
             aria-label="Logout session"
           >
@@ -328,9 +412,8 @@ export default function Sidebar({
           <button
             type="button"
             onClick={onToggleCollapse}
-            className={`btn-ghost flex items-center h-9 rounded-lg text-[#A9A7C0] hover:text-white hover:bg-[#17142F] w-full ${
-              collapsed ? 'justify-center px-0' : 'justify-between px-3 gap-2'
-            }`}
+            className={`btn-ghost flex items-center h-9 rounded-lg text-[#A9A7C0] hover:text-white hover:bg-[#17142F] w-full ${collapsed ? 'justify-center px-0' : 'justify-between px-3 gap-2'
+              }`}
             title={collapsed ? 'Expand sidebar (260px)' : 'Collapse sidebar (72px)'}
             aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
           >

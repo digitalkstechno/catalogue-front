@@ -69,12 +69,26 @@ const SELLER_SEARCH_TARGETS: SearchTarget[] = [
   { label: 'WhatsApp Sharing', description: 'Automated WhatsApp rules', href: '/settings/whatsapp-sharing', group: 'Settings' },
 ];
 
-const SUPER_ADMIN_SEARCH_TARGETS: SearchTarget[] = SUPER_ADMIN_SECTIONS.map((s) => ({
-  label: s.label,
-  description: s.description,
-  href: s.path,
-  group: 'Super Admin',
-}));
+const SUPER_ADMIN_SEARCH_TARGETS: SearchTarget[] = [
+  ...SUPER_ADMIN_SECTIONS.filter((s) => s.slug !== 'staff-roles').map((s) => ({
+    label: s.label,
+    description: s.description,
+    href: s.path,
+    group: 'Super Admin',
+  })),
+  {
+    label: 'Staff Roles & Permissions',
+    description: 'Create, edit, delete internal roles and module permissions',
+    href: '/super-admin/staff-roles/roles',
+    group: 'Staff & Roles',
+  },
+  {
+    label: 'Staff Users',
+    description: 'Manage internal super admin users, roles, and active status',
+    href: '/super-admin/staff-roles/users',
+    group: 'Staff & Roles',
+  },
+];
 
 const INITIAL_SUPER_ADMIN_NOTIFICATIONS: NotificationItem[] = [
   {
@@ -145,7 +159,7 @@ export default function Header({ onToggleMobileSidebar }: HeaderProps) {
   const rightControlsRef = useRef<HTMLDivElement>(null);
 
   // Derive breadcrumb path
-  const [section = 'dashboard', subSection] = pathname.split('/').filter(Boolean);
+  const [section = 'dashboard', subSection, nestedSection] = pathname.split('/').filter(Boolean);
   const isSuperAdmin = section === 'super-admin';
   const pageTitle = ROUTE_LABELS[section] || 'Overview';
 
@@ -156,7 +170,12 @@ export default function Header({ onToggleMobileSidebar }: HeaderProps) {
     const matchedSection = SUPER_ADMIN_SECTIONS.find(
       (s) => s.slug === (subSection || 'overview')
     );
-    currentLabel = matchedSection?.label || 'Overview';
+    if (subSection === 'staff-roles' && nestedSection) {
+      parentCrumb = { href: '/super-admin/staff-roles/roles', label: 'Staff & Roles' };
+      currentLabel = nestedSection === 'users' ? 'Users' : 'Roles';
+    } else {
+      currentLabel = matchedSection?.label || 'Overview';
+    }
   } else if (section === 'products' && subSection === 'create') {
     parentCrumb = { href: '/products', label: 'Products' };
     currentLabel = 'Add Product';

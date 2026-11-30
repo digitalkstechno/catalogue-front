@@ -397,7 +397,7 @@ export default function SuperAdminSubscriptions() {
       }}
     >
       <PageHeader
-        title="Subscription"
+        title="Subscription Management"
         description="Track each tenant's purchased, trial, manually assigned, renewed, upgraded, downgraded, or cancelled subscription."
         actions={
           <button
