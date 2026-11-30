@@ -13,6 +13,7 @@ import { INITIAL_CATALOGUES } from '@/lib/catalogueData';
 import { INITIAL_PRODUCTS } from '@/lib/productsData';
 import { DEFAULT_WHATSAPP_SETTINGS, formatWhatsAppMessage } from '@/lib/settingsData';
 import { useToast } from '@/hooks/useToast';
+import { recordAuditLog } from '@/lib/superAdminAuditLogsData';
 
 const ACTION_BTN_CLASS =
   'p-1 rounded-md text-[#5A586E] hover:text-[#4E45D5] hover:bg-[#EEF2FF] transition-colors';
@@ -70,6 +71,14 @@ export default function CataloguePage() {
   };
 
   const handleConfirmDelete = () => {
+    if (catalogueToDelete) {
+      recordAuditLog({
+        userName: 'Rajesh Varma',
+        module: 'CATALOGUE',
+        activity: 'DELETED',
+        details: `Catalogue "${catalogueToDelete.name}" was deleted by Rajesh Varma`,
+      });
+    }
     showToast('success', 'Catalogue deleted');
     setCatalogueToDelete(null);
   };

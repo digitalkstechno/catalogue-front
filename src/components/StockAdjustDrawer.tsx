@@ -7,6 +7,7 @@ import StatusBadge from '@/components/StatusBadge';
 import { StockItem } from '@/types';
 import { useToast } from '@/hooks/useToast';
 import { InputField, TextareaField } from '@/components/FormControls';
+import { recordAuditLog } from '@/lib/superAdminAuditLogsData';
 
 interface StockAdjustDrawerProps {
   open: boolean;
@@ -99,6 +100,14 @@ export default function StockAdjustDrawer({
     }
 
     onSave(item.id, mode, numQty, remark.trim() || undefined);
+    recordAuditLog({
+      userName: 'Rajesh Varma',
+      module: 'STOCK',
+      activity: 'UPDATED',
+      details: `Stock for "${item.productName}" (${item.designNumber}) was updated by Rajesh Varma: ${
+        isStockIn ? 'added' : 'removed'
+      } ${numQty} units${remark.trim() ? ` (Remark: ${remark.trim()})` : ''}`,
+    });
     showToast('success', isStockIn ? 'Stock added' : 'Stock removed');
     onClose();
   };

@@ -7,6 +7,7 @@ import { DEFAULT_WHATSAPP_SETTINGS } from '@/lib/settingsData';
 import { triggerToast } from '@/hooks/useToast';
 import { Copy, Save, Check, MessageSquare, Link2, Smartphone, Info } from 'lucide-react';
 import { InputField, TextareaField } from '@/components/FormControls';
+import { recordAuditLog } from '@/lib/superAdminAuditLogsData';
 
 export default function WhatsAppSharingPage() {
   const [storefrontUrl] = useState(DEFAULT_WHATSAPP_SETTINGS.storefrontUrl);
@@ -29,6 +30,12 @@ export default function WhatsAppSharingPage() {
 
   const handleSaveSettings = (e: React.FormEvent) => {
     e.preventDefault();
+    recordAuditLog({
+      userName: 'Rajesh Varma',
+      module: 'SETTINGS',
+      activity: 'UPDATED',
+      details: `WhatsApp sharing settings were updated by Rajesh Varma (Business number: ${businessNumber})`,
+    });
     triggerToast(
       'success',
       'Settings Saved',

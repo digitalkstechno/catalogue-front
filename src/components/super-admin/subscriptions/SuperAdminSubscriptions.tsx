@@ -3,17 +3,9 @@
 import React, { useMemo, useState } from 'react';
 import {
   Plus,
-  CreditCard,
   Eye,
   Receipt,
-  MoreHorizontal,
-  RefreshCw,
-  ArrowUpDown,
-  CalendarPlus,
-  Percent,
-  PauseCircle,
-  PlayCircle,
-  Ban,
+  SlidersHorizontal,
 } from 'lucide-react';
 import PageHeader from '@/components/PageHeader';
 import CommonTable from '@/components/CommonTable';
@@ -33,9 +25,8 @@ import {
 } from '@/lib/superAdminSubscriptionsData';
 import AssignSubscriptionDrawer from './AssignSubscriptionDrawer';
 import SubscriptionDetailsDrawer from './SubscriptionDetailsDrawer';
-import SubscriptionActionModal, {
-  SubscriptionActionKind,
-} from './SubscriptionActionModal';
+import SubscriptionManageDrawer from './SubscriptionManageDrawer';
+import { recordAuditLog } from '@/lib/superAdminAuditLogsData';
 
 const CURRENT_ADMIN_NAME = 'Vikram Mehta (Super Admin)';
 
@@ -53,18 +44,14 @@ export default function SuperAdminSubscriptions() {
   // Assign Drawer
   const [isAssignOpen, setIsAssignOpen] = useState(false);
 
-  // Details Drawer
+  // Read-Only View Drawer
   const [viewingSub, setViewingSub] = useState<SubscriptionRecord | null>(null);
   const [detailsTab, setDetailsTab] = useState<'overview' | 'invoices' | 'audit'>(
     'overview'
   );
 
-  // Row Overflow Menu & Action Modal
-  const [openMenuId, setOpenMenuId] = useState<string | null>(null);
-  const [actionTarget, setActionTarget] = useState<SubscriptionRecord | null>(
-    null
-  );
-  const [actionKind, setActionKind] = useState<SubscriptionActionKind | null>(
+  // Single Unified Manage Modal
+  const [managingSub, setManagingSub] = useState<SubscriptionRecord | null>(
     null
   );
 
@@ -105,6 +92,12 @@ export default function SuperAdminSubscriptions() {
   const handleAssignSave = (record: SubscriptionRecord) => {
     setSubscriptions((prev) => [record, ...prev]);
     setIsAssignOpen(false);
+    recordAuditLog({
+      userName: record.assignedBy || CURRENT_ADMIN_NAME,
+      module: 'SUBSCRIPTION',
+      activity: 'CREATED',
+      details: `Subscription "${record.id}" (${record.clientName}) for plan "${record.planName}" (${record.billingCycle}) was assigned manually by Vikram Mehta`,
+    });
     showToast(
       'success',
       'Subscription assigned manually',
@@ -116,25 +109,67 @@ export default function SuperAdminSubscriptions() {
     sub: SubscriptionRecord,
     tab: 'overview' | 'invoices' | 'audit' = 'overview'
   ) => {
-    setOpenMenuId(null);
     setDetailsTab(tab);
     setViewingSub(sub);
   };
 
-  const handleTriggerAction = (
-    kind: SubscriptionActionKind,
-    sub: SubscriptionRecord
-  ) => {
-    setOpenMenuId(null);
-    setActionTarget(sub);
-    setActionKind(kind);
-  };
-
-  const handleActionSubmit = (
+  const handleSaveManage = (
     updated: SubscriptionRecord,
-    _actionTitle: string,
     toastMessage: string
   ) => {
+    const previous = subscriptions.find((item) => item.id === updated.id);
+    const changes: string[] = [];
+    if (previous) {
+      if (previous.planName !== updated.planName) {
+        changes.push(`plan changed from "${previous.planName}" to "${updated.planName}"`);
+      }
+      if (previous.billingCycle !== updated.billingCycle) {
+        changes.push(`billingCycle changed from "${previous.billingCycle}" to "${updated.billingCycle}"`);
+      }
+      if (previous.endDate !== updated.endDate) {
+        changes.push(`endDate changed from "${previous.endDate}" to "${updated.endDate}"`);
+      }
+      if (previous.grandTotal !== updated.grandTotal) {
+        changes.push(
+          `grandTotal changed from "${formatCurrencyINR(previous.grandTotal)}" to "${formatCurrencyINR(updated.grandTotal)}"`
+        );
+      }
+      if (previous.paymentStatus !== updated.paymentStatus) {
+        changes.push(`paymentStatus changed from "${previous.paymentStatus}" to "${updated.paymentStatus}"`);
+      }
+      if (previous.subscriptionStatus !== updated.subscriptionStatus) {
+        changes.push(
+          `status changed from "${previous.subscriptionStatus}" to "${updated.subscriptionStatus}"`
+        );
+      }
+      if (previous.autoRenew !== updated.autoRenew) {
+        changes.push(
+          `autoRenew changed from "${previous.autoRenew ? 'Enabled' : 'Disabled'}" to "${
+            updated.autoRenew ? 'Enabled' : 'Disabled'
+          }"`
+        );
+      }
+    }
+
+    const isCancelled =
+      updated.subscriptionStatus === 'Cancelled' &&
+      previous?.subscriptionStatus !== 'Cancelled';
+    const isStatusOnly =
+      !isCancelled &&
+      previous &&
+      previous.subscriptionStatus !== updated.subscriptionStatus &&
+      changes.length === 1;
+
+    recordAuditLog({
+      userName: CURRENT_ADMIN_NAME,
+      module: 'SUBSCRIPTION',
+      activity: isCancelled ? 'CANCELLED' : isStatusOnly ? 'STATUS CHANGED' : 'UPDATED',
+      details:
+        changes.length > 0
+          ? `Subscription "${updated.id}" (${updated.clientName}) was updated by Vikram Mehta: ${changes.join(', ')}`
+          : `Subscription "${updated.id}" (${updated.clientName}) was updated by Vikram Mehta (${toastMessage})`,
+    });
+
     setSubscriptions((prev) =>
       prev.map((item) => (item.id === updated.id ? updated : item))
     );
@@ -187,61 +222,37 @@ export default function SuperAdminSubscriptions() {
           >
             {sub.clientName}
           </p>
-          <p className="text-[11px] text-[#5A586E] truncate">
-            {sub.clientId} · {sub.clientCity}
-          </p>
         </div>
       ),
     },
     {
       key: 'planName',
-      header: 'Plan & Cycle',
+      header: 'Plan',
       width: '145px',
       render: (sub) => (
-        <div>
-          <span className="inline-block px-2 py-0.5 rounded bg-[#EEF2FF] text-[#4338CA] border border-[#C7D2FE] text-xs font-semibold">
-            {sub.planName}
-          </span>
-          <p className="text-[11px] text-[#5A586E] mt-0.5">
-            {sub.billingCycle} ·{' '}
-            {sub.autoRenew ? 'Auto-Renew On' : 'Auto-Renew Off'}
-          </p>
-        </div>
+        <span className="inline-block px-2 py-0.5 rounded bg-[#EEF2FF] text-[#4338CA] border border-[#C7D2FE] text-xs font-semibold">
+          {sub.planName}
+        </span>
       ),
     },
     {
       key: 'period',
       header: 'Start / Renewal Date',
-      width: '160px',
+      width: '165px',
       render: (sub) => (
-        <div className="text-xs font-tabular">
-          <p className="font-semibold text-[#100E26]">
-            {sub.startDate} → {sub.endDate}
-          </p>
-          <p className="text-[11px] text-[#5A586E]">
-            {sub.trialEndDate
-              ? `Trial: ${sub.trialStartDate} - ${sub.trialEndDate}`
-              : sub.graceDaysRemaining !== undefined
-              ? `Grace left: ${sub.graceDaysRemaining} days`
-              : 'Standard term'}
-          </p>
-        </div>
+        <span className="text-xs font-semibold text-[#100E26] font-tabular whitespace-nowrap">
+          {sub.startDate} → {sub.endDate}
+        </span>
       ),
     },
     {
       key: 'grandTotal',
-      header: 'Grand Total (GST)',
-      width: '165px',
+      header: 'Grand Total',
+      width: '130px',
       render: (sub) => (
-        <div>
-          <p className="font-bold text-xs text-[#100E26] font-tabular">
-            {formatCurrencyINR(sub.grandTotal)}
-          </p>
-          <p className="text-[11px] text-[#5A586E] font-tabular">
-            Taxable {formatCurrencyINR(sub.taxableAmount)} + GST{' '}
-            {formatCurrencyINR(sub.gstAmount)}
-          </p>
-        </div>
+        <span className="font-bold text-xs text-[#100E26] font-tabular whitespace-nowrap">
+          {formatCurrencyINR(sub.grandTotal)}
+        </span>
       ),
     },
     {
@@ -274,128 +285,47 @@ export default function SuperAdminSubscriptions() {
       width: '125px',
       align: 'right',
       sticky: 'right',
-      render: (sub) => {
-        const isMenuOpen = openMenuId === sub.id;
-        const isPaused = sub.subscriptionStatus === 'Suspended';
-        const isCancelled = sub.subscriptionStatus === 'Cancelled';
-
-        return (
-          <div
-            className="inline-flex items-center justify-end gap-1 relative"
-            onClick={(e) => e.stopPropagation()}
+      render: (sub) => (
+        <div
+          className="inline-flex items-center justify-end gap-1"
+          onClick={(e) => e.stopPropagation()}
+        >
+          <button
+            type="button"
+            onClick={() => handleOpenDetails(sub, 'overview')}
+            title="View subscription details (read-only)"
+            aria-label={`View subscription ${sub.id}`}
+            className="p-1.5 rounded-lg text-[#5A586E] hover:text-[#100E26] hover:bg-[#F7F7FB] transition-colors"
           >
-            <button
-              type="button"
-              onClick={() => handleOpenDetails(sub, 'overview')}
-              title="View full subscription details"
-              aria-label={`View subscription ${sub.id}`}
-              className="p-1.5 rounded-lg text-[#5A586E] hover:text-[#100E26] hover:bg-[#F7F7FB] transition-colors"
-            >
-              <Eye className="w-4 h-4" />
-            </button>
+            <Eye className="w-4 h-4" />
+          </button>
 
-            <button
-              type="button"
-              onClick={() => handleOpenDetails(sub, 'invoices')}
-              title="View invoice and payment history"
-              aria-label={`View invoices for ${sub.id}`}
-              className="p-1.5 rounded-lg text-[#5A586E] hover:text-[#4E45D5] hover:bg-[#EEF2FF] transition-colors"
-            >
-              <Receipt className="w-4 h-4" />
-            </button>
+          <button
+            type="button"
+            onClick={() => handleOpenDetails(sub, 'invoices')}
+            title="View invoice and payment history"
+            aria-label={`View invoices for ${sub.id}`}
+            className="p-1.5 rounded-lg text-[#5A586E] hover:text-[#4E45D5] hover:bg-[#EEF2FF] transition-colors"
+          >
+            <Receipt className="w-4 h-4" />
+          </button>
 
-            <button
-              type="button"
-              onClick={() => setOpenMenuId(isMenuOpen ? null : sub.id)}
-              title="More subscription actions"
-              aria-label={`Actions for ${sub.id}`}
-              aria-expanded={isMenuOpen}
-              className="p-1.5 rounded-lg text-[#5A586E] hover:text-[#100E26] hover:bg-[#F7F7FB] transition-colors"
-            >
-              <MoreHorizontal className="w-4 h-4" />
-            </button>
-
-            {isMenuOpen && (
-              <div className="absolute right-0 top-9 z-40 w-52 bg-white border border-[#E2E1EC] rounded-xl shadow-xl p-1.5 text-left animate-in fade-in-50 zoom-in-95 duration-100">
-                <button
-                  type="button"
-                  onClick={() => handleTriggerAction('renew', sub)}
-                  className="w-full px-2.5 py-2 rounded-lg text-xs font-medium text-[#100E26] hover:bg-[#F7F7FB] flex items-center gap-2"
-                >
-                  <RefreshCw className="w-3.5 h-3.5 text-[#4E45D5]" />
-                  Renew
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleTriggerAction('change_plan', sub)}
-                  className="w-full px-2.5 py-2 rounded-lg text-xs font-medium text-[#100E26] hover:bg-[#F7F7FB] flex items-center gap-2"
-                >
-                  <ArrowUpDown className="w-3.5 h-3.5 text-[#4E45D5]" />
-                  Upgrade / Downgrade
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleTriggerAction('extend', sub)}
-                  className="w-full px-2.5 py-2 rounded-lg text-xs font-medium text-[#100E26] hover:bg-[#F7F7FB] flex items-center gap-2"
-                >
-                  <CalendarPlus className="w-3.5 h-3.5 text-[#4E45D5]" />
-                  Extend Expiry
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleTriggerAction('discount', sub)}
-                  className="w-full px-2.5 py-2 rounded-lg text-xs font-medium text-[#100E26] hover:bg-[#F7F7FB] flex items-center gap-2"
-                >
-                  <Percent className="w-3.5 h-3.5 text-[#4E45D5]" />
-                  Apply Approved Discount
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleTriggerAction('record_payment', sub)}
-                  className="w-full px-2.5 py-2 rounded-lg text-xs font-medium text-[#047857] hover:bg-[#ECFDF5] flex items-center gap-2"
-                >
-                  <CreditCard className="w-3.5 h-3.5" />
-                  Verify / Complimentary Pay
-                </button>
-                {!isCancelled && (
-                  <button
-                    type="button"
-                    onClick={() => handleTriggerAction('toggle_pause', sub)}
-                    className="w-full px-2.5 py-2 rounded-lg text-xs font-medium text-[#B45309] hover:bg-[#FFFBEB] flex items-center gap-2"
-                  >
-                    {isPaused ? (
-                      <PlayCircle className="w-3.5 h-3.5" />
-                    ) : (
-                      <PauseCircle className="w-3.5 h-3.5" />
-                    )}
-                    {isPaused ? 'Resume Subscription' : 'Pause / Suspend'}
-                  </button>
-                )}
-                {!isCancelled && (
-                  <button
-                    type="button"
-                    onClick={() => handleTriggerAction('cancel', sub)}
-                    className="w-full px-2.5 py-2 rounded-lg text-xs font-medium text-[#BE123C] hover:bg-[#FFF1F2] flex items-center gap-2"
-                  >
-                    <Ban className="w-3.5 h-3.5" />
-                    Cancel Subscription
-                  </button>
-                )}
-              </div>
-            )}
-          </div>
-        );
-      },
+          <button
+            type="button"
+            onClick={() => setManagingSub(sub)}
+            title="Manage subscription (Renew, Plan, Extend, Discount, Pay, Pause, Cancel)"
+            aria-label={`Manage actions for ${sub.id}`}
+            className="p-1.5 rounded-lg text-[#5A586E] hover:text-[#4E45D5] hover:bg-[#EEF2FF] transition-colors"
+          >
+            <SlidersHorizontal className="w-4 h-4" />
+          </button>
+        </div>
+      ),
     },
   ];
 
   return (
-    <div
-      className="space-y-6"
-      onClick={() => {
-        if (openMenuId) setOpenMenuId(null);
-      }}
-    >
+    <div className="space-y-6">
       <PageHeader
         title="Subscription Management"
         description="Track each tenant's purchased, trial, manually assigned, renewed, upgraded, downgraded, or cancelled subscription."
@@ -411,7 +341,6 @@ export default function SuperAdminSubscriptions() {
         }
       />
 
-      {/* Subscriptions Table */}
       <CommonTable<SubscriptionRecord>
         columns={columns}
         data={filteredSubscriptions}
@@ -444,7 +373,6 @@ export default function SuperAdminSubscriptions() {
         }
       />
 
-      {/* Assign Plan Manually Drawer */}
       <AssignSubscriptionDrawer
         isOpen={isAssignOpen}
         onClose={() => setIsAssignOpen(false)}
@@ -453,27 +381,22 @@ export default function SuperAdminSubscriptions() {
         onSave={handleAssignSave}
       />
 
-      {/* View Full Record, Invoice & Audit History Drawer */}
+      {/* Read-Only View Drawer */}
       <SubscriptionDetailsDrawer
         key={`${viewingSub?.id ?? 'none'}-${detailsTab}`}
         subscription={viewingSub}
         initialTab={detailsTab}
         onClose={() => setViewingSub(null)}
-        onTriggerAction={handleTriggerAction}
       />
 
-      {/* Row / Drawer Override Action Modal */}
-      <SubscriptionActionModal
-        key={`${actionTarget?.id ?? 'none'}-${actionKind ?? 'none'}`}
-        isOpen={Boolean(actionTarget && actionKind)}
-        actionKind={actionKind}
-        subscription={actionTarget}
+      {/* Unified Single Drawer (All Subscription Actions in One Place) */}
+      <SubscriptionManageDrawer
+        key={managingSub?.id ?? 'none'}
+        isOpen={Boolean(managingSub)}
+        subscription={managingSub}
         currentAdminName={CURRENT_ADMIN_NAME}
-        onClose={() => {
-          setActionTarget(null);
-          setActionKind(null);
-        }}
-        onSubmit={handleActionSubmit}
+        onClose={() => setManagingSub(null)}
+        onSaveAll={handleSaveManage}
       />
     </div>
   );

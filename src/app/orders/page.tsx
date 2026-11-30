@@ -10,6 +10,7 @@ import OrderDetailsDrawer from '@/components/OrderDetailsDrawer';
 import { Order, TableColumn } from '@/types';
 import { INITIAL_ORDERS } from '@/lib/ordersData';
 import { useToast } from '@/hooks/useToast';
+import { recordAuditLog } from '@/lib/superAdminAuditLogsData';
 
 export default function OrdersPage() {
   const { showToast } = useToast();
@@ -50,6 +51,15 @@ export default function OrdersPage() {
     if (viewingOrder?.id === targetOrder.id) {
       setViewingOrder({ ...viewingOrder, status: newStatus, remark: updatedRemark });
     }
+
+    recordAuditLog({
+      userName: 'Rajesh Varma',
+      module: 'ORDER',
+      activity: 'STATUS CHANGED',
+      details: `Order "${targetOrder.id}" (${targetOrder.buyerName}) was updated by Rajesh Varma: status changed from "${targetOrder.status}" to "${newStatus}"${
+        updatedRemark ? ` (Remark: ${updatedRemark})` : ''
+      }`,
+    });
 
     showToast(actionType === 'accept' ? 'success' : 'error', `Order ${newStatus}`);
     handleCloseModal();

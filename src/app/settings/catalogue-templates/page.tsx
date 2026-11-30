@@ -13,6 +13,7 @@ import { CatalogueTemplate, TemplateCustomization } from '@/types';
 import { triggerToast } from '@/hooks/useToast';
 import { Check } from 'lucide-react';
 import { InputField, TextareaField } from '@/components/FormControls';
+import { recordAuditLog } from '@/lib/superAdminAuditLogsData';
 
 const VISIBILITY_TOGGLES: {
   key: 'showPrices' | 'showDesignNumber' | 'showMOQ';
@@ -85,6 +86,14 @@ export default function CatalogueTemplatesPage() {
       }))
     );
     const target = templates.find((t) => t.id === templateId);
+    recordAuditLog({
+      userName: 'Rajesh Varma',
+      module: 'SETTINGS',
+      activity: 'UPDATED',
+      details: `Default catalogue template was updated by Rajesh Varma: template changed to "${
+        target?.name || templateId
+      }"`,
+    });
     triggerToast(
       'success',
       'Default Template Updated',
@@ -113,6 +122,13 @@ export default function CatalogueTemplatesPage() {
         t.id === customizeTemplate.id ? { ...t, customization: { ...customForm } } : t
       )
     );
+
+    recordAuditLog({
+      userName: 'Rajesh Varma',
+      module: 'SETTINGS',
+      activity: 'UPDATED',
+      details: `Catalogue template "${customizeTemplate.name}" customization was updated by Rajesh Varma`,
+    });
 
     triggerToast(
       'success',

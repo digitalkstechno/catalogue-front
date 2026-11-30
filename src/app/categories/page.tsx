@@ -13,6 +13,7 @@ import FilterDropdown from '@/components/FilterDropdown';
 import { Category, TableColumn } from '@/types';
 import { INITIAL_CATEGORIES } from '@/lib/categoriesData';
 import { useToast } from '@/hooks/useToast';
+import { recordAuditLog } from '@/lib/superAdminAuditLogsData';
 
 export default function CategoriesPage() {
   const { showToast } = useToast();
@@ -43,6 +44,14 @@ export default function CategoriesPage() {
 
   // Confirm Delete Category
   const handleConfirmDelete = () => {
+    if (categoryToDelete) {
+      recordAuditLog({
+        userName: 'Rajesh Varma',
+        module: 'CATEGORY',
+        activity: 'DELETED',
+        details: `Category "${categoryToDelete.name}" was deleted by Rajesh Varma`,
+      });
+    }
     showToast('success', 'Category deleted successfully');
     setCategoryToDelete(null);
   };

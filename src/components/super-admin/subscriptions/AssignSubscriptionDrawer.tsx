@@ -63,10 +63,6 @@ const SETTLEMENT_MODE_OPTIONS: {
   },
 ];
 
-function getTodayIso(): string {
-  return new Date().toISOString().slice(0, 10);
-}
-
 export default function AssignSubscriptionDrawer({
   isOpen,
   onClose,
@@ -74,20 +70,15 @@ export default function AssignSubscriptionDrawer({
   currentAdminName,
   onSave,
 }: AssignSubscriptionDrawerProps) {
-  const today = useMemo(() => getTodayIso(), []);
-  const defaultPlan = PLAN_CATALOG_LIST[2]; // Growth Pro
-
   const [clientId, setClientId] = useState('');
-  const [planId, setPlanId] = useState(defaultPlan.id);
-  const [billingCycle, setBillingCycle] = useState<BillingCycle>('Monthly');
-  const [startDate, setStartDate] = useState(today);
-  const [endDate, setEndDate] = useState(() => suggestEndDate(today, 'Monthly'));
+  const [planId, setPlanId] = useState('');
+  const [billingCycle, setBillingCycle] = useState<BillingCycle | ''>('');
+  const [startDate, setStartDate] = useState('');
+  const [endDate, setEndDate] = useState('');
   const [trialStartDate, setTrialStartDate] = useState('');
   const [trialEndDate, setTrialEndDate] = useState('');
-  const [baseAmountStr, setBaseAmountStr] = useState(
-    String(defaultPlan.monthlyPrice)
-  );
-  const [discountType, setDiscountType] = useState<DiscountType>('None');
+  const [baseAmountStr, setBaseAmountStr] = useState('');
+  const [discountType, setDiscountType] = useState<DiscountType | ''>('');
   const [discountValueStr, setDiscountValueStr] = useState('0');
   const [discountApprovalRef, setDiscountApprovalRef] = useState('');
   const [settlementMode, setSettlementMode] =
@@ -95,7 +86,7 @@ export default function AssignSubscriptionDrawer({
   const [paymentStatus, setPaymentStatus] = useState<PaymentStatus>('Pending');
   const [paymentReference, setPaymentReference] = useState('');
   const [subscriptionStatus, setSubscriptionStatus] =
-    useState<SubscriptionStatus>('Active');
+    useState<SubscriptionStatus | ''>('');
   const [autoRenew, setAutoRenew] = useState(false);
   const [cancellationReason, setCancellationReason] = useState('');
   const [overrideReason, setOverrideReason] = useState('');
@@ -113,34 +104,39 @@ export default function AssignSubscriptionDrawer({
 
   const baseAmount = Number(baseAmountStr) || 0;
   const discountValue = Number(discountValueStr) || 0;
+  const effectiveDiscountType: DiscountType = discountType || 'None';
 
   const calculated = useMemo(
-    () => calculateSubscriptionAmounts(baseAmount, discountType, discountValue),
-    [baseAmount, discountType, discountValue]
+    () =>
+      calculateSubscriptionAmounts(
+        baseAmount,
+        effectiveDiscountType,
+        discountValue
+      ),
+    [baseAmount, effectiveDiscountType, discountValue]
   );
 
   const needsDiscountApproval = requiresDiscountApproval(
-    discountType,
+    effectiveDiscountType,
     discountValue
   );
 
   const resetForm = () => {
-    const nowDate = getTodayIso();
     setClientId('');
-    setPlanId(defaultPlan.id);
-    setBillingCycle('Monthly');
-    setStartDate(nowDate);
-    setEndDate(suggestEndDate(nowDate, 'Monthly'));
+    setPlanId('');
+    setBillingCycle('');
+    setStartDate('');
+    setEndDate('');
     setTrialStartDate('');
     setTrialEndDate('');
-    setBaseAmountStr(String(defaultPlan.monthlyPrice));
-    setDiscountType('None');
+    setBaseAmountStr('');
+    setDiscountType('');
     setDiscountValueStr('0');
     setDiscountApprovalRef('');
     setSettlementMode('pending_invoice');
     setPaymentStatus('Pending');
     setPaymentReference('');
-    setSubscriptionStatus('Active');
+    setSubscriptionStatus('');
     setAutoRenew(false);
     setCancellationReason('');
     setOverrideReason('');
@@ -171,11 +167,15 @@ export default function AssignSubscriptionDrawer({
     }
   };
 
-  const syncPriceSnapshot = (nextPlanId: string, nextCycle: BillingCycle) => {
+  const syncPriceSnapshot = (
+    nextPlanId: string,
+    nextCycle: BillingCycle | ''
+  ) => {
     const plan = PLAN_CATALOG_LIST.find((p) => p.id === nextPlanId);
-    if (!plan) return;
+    if (!plan || !nextCycle) return;
     const multiplier = CYCLE_MONTH_MULTIPLIER[nextCycle] || 1;
     setBaseAmountStr(String(plan.monthlyPrice * multiplier));
+    clearError('baseAmount');
   };
 
   const handlePlanChange = (nextPlanId: string) => {
@@ -185,26 +185,31 @@ export default function AssignSubscriptionDrawer({
     const plan = PLAN_CATALOG_LIST.find((p) => p.id === nextPlanId);
     if (plan?.tier === 'Trial') {
       setSubscriptionStatus('Trial');
-      setTrialStartDate(startDate);
-      setTrialEndDate(suggestEndDate(startDate, 'Monthly'));
+      clearError('subscriptionStatus');
+      if (startDate) {
+        setTrialStartDate(startDate);
+        setTrialEndDate(suggestEndDate(startDate, 'Monthly'));
+      }
     }
   };
 
   const handleCycleChange = (nextCycle: string) => {
-    const cycle = nextCycle as BillingCycle;
+    const cycle = nextCycle as BillingCycle | '';
     setBillingCycle(cycle);
     clearError('billingCycle');
     syncPriceSnapshot(planId, cycle);
-    if (cycle !== 'Custom' && startDate) {
+    if (cycle && cycle !== 'Custom' && startDate) {
       setEndDate(suggestEndDate(startDate, cycle));
+      clearError('endDate');
     }
   };
 
   const handleStartDateChange = (nextStart: string) => {
     setStartDate(nextStart);
     clearError('startDate');
-    if (billingCycle !== 'Custom' && nextStart) {
+    if (billingCycle && billingCycle !== 'Custom' && nextStart) {
       setEndDate(suggestEndDate(nextStart, billingCycle));
+      clearError('endDate');
     }
   };
 
@@ -243,26 +248,26 @@ export default function AssignSubscriptionDrawer({
   const validateAndSubmit = () => {
     const nextErrors: Record<string, string> = {};
 
-    if (!clientId) nextErrors.clientId = 'Select a linked client tenant.';
-    if (!planId) nextErrors.planId = 'Select a subscription plan.';
-    if (!billingCycle) nextErrors.billingCycle = 'Select a billing cycle.';
-    if (!startDate) nextErrors.startDate = 'Start date is required.';
-    if (!endDate) nextErrors.endDate = 'End / renewal date is required.';
+    if (!clientId) nextErrors.clientId = 'Client is required.';
+    if (!planId) nextErrors.planId = 'Plan is required.';
+    if (!billingCycle) nextErrors.billingCycle = 'Billing Cycle is required.';
+    if (!startDate) nextErrors.startDate = 'Start Date is required.';
+    if (!endDate) nextErrors.endDate = 'End / Renewal Date is required.';
     if (startDate && endDate && endDate < startDate) {
-      nextErrors.endDate = 'End / renewal date cannot be earlier than start date.';
+      nextErrors.endDate = 'End / Renewal Date cannot be earlier than Start Date.';
     }
     if (!baseAmountStr || baseAmount < 0) {
-      nextErrors.baseAmount = 'Enter a valid plan base amount.';
+      nextErrors.baseAmount = 'Base Amount is required.';
     }
-    if (discountType === 'Percentage' && (discountValue < 0 || discountValue > 100)) {
+    if (effectiveDiscountType === 'Percentage' && (discountValue < 0 || discountValue > 100)) {
       nextErrors.discountValue = 'Percentage discount must be between 0 and 100.';
     }
-    if (discountType === 'Fixed' && discountValue > baseAmount) {
+    if (effectiveDiscountType === 'Fixed' && discountValue > baseAmount) {
       nextErrors.discountValue = 'Fixed discount cannot exceed base amount.';
     }
     if (needsDiscountApproval && !discountApprovalRef.trim()) {
       nextErrors.discountApprovalRef =
-        'Approval code required for discounts above auto-approved limit.';
+        'Discount Approval Reference is required.';
     }
     if (
       settlementMode !== 'pending_invoice' &&
@@ -270,19 +275,20 @@ export default function AssignSubscriptionDrawer({
     ) {
       nextErrors.paymentReference =
         settlementMode === 'verified_payment'
-          ? 'Verified payment transaction / UTR reference is required.'
-          : 'Complimentary voucher / manual approval reference is required.';
+          ? 'Verified Payment Reference is required.'
+          : 'Complimentary / Approval Reference is required.';
     }
     if (
       subscriptionStatus === 'Cancelled' &&
       !cancellationReason.trim()
     ) {
-      nextErrors.cancellationReason =
-        'Cancellation reason is required when status is Cancelled.';
+      nextErrors.cancellationReason = 'Cancellation Reason is required.';
     }
     if (!overrideReason.trim()) {
-      nextErrors.overrideReason =
-        'Manual assignment reason is required for the audit log.';
+      nextErrors.overrideReason = 'Manual Override Reason is required.';
+    }
+    if (!subscriptionStatus) {
+      nextErrors.subscriptionStatus = 'Subscription Status is required.';
     }
 
     if (Object.keys(nextErrors).length > 0) {
@@ -292,6 +298,8 @@ export default function AssignSubscriptionDrawer({
 
     const tenant = selectedTenant!;
     const plan = selectedPlan!;
+    const typedCycle = billingCycle as BillingCycle;
+    const typedSubStatus = subscriptionStatus as SubscriptionStatus;
     const nowStamp = new Date().toISOString().replace('T', ' ').slice(0, 16) + ' UTC';
     const invNum = Math.floor(9500 + Math.random() * 499);
     const invoiceId = `INV-2026-${invNum}`;
@@ -303,14 +311,14 @@ export default function AssignSubscriptionDrawer({
       clientCity: tenant.city,
       planId: plan.id,
       planName: plan.name,
-      billingCycle,
+      billingCycle: typedCycle,
       startDate,
       endDate,
       trialStartDate,
       trialEndDate,
       baseAmount,
-      discountType,
-      discountValue: discountType === 'None' ? 0 : discountValue,
+      discountType: effectiveDiscountType,
+      discountValue: effectiveDiscountType === 'None' ? 0 : discountValue,
       discountApprovalRef: discountApprovalRef.trim() || undefined,
       taxableAmount: calculated.taxableAmount,
       gstAmount: calculated.gstAmount,
@@ -318,7 +326,7 @@ export default function AssignSubscriptionDrawer({
       paymentStatus,
       paymentSettlementMode: settlementMode,
       paymentReference: paymentReference.trim() || undefined,
-      subscriptionStatus,
+      subscriptionStatus: typedSubStatus,
       autoRenew: tenant.gatewaySupportsAutoRenew ? autoRenew : false,
       gatewaySupportsAutoRenew: tenant.gatewaySupportsAutoRenew,
       cancellationReason:
@@ -439,6 +447,7 @@ export default function AssignSubscriptionDrawer({
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <SearchableSelect
               label="Billing Cycle"
+              placeholder="Select billing cycle..."
               required
               value={billingCycle}
               onChange={handleCycleChange}
@@ -509,6 +518,7 @@ export default function AssignSubscriptionDrawer({
 
             <SearchableSelect
               label="Discount Type"
+              placeholder="Select discount type..."
               value={discountType}
               onChange={(val) => {
                 setDiscountType(val as DiscountType);
@@ -520,14 +530,14 @@ export default function AssignSubscriptionDrawer({
 
             <InputField
               label={
-                discountType === 'Percentage'
+                effectiveDiscountType === 'Percentage'
                   ? 'Discount Value (%)'
                   : 'Discount Value (₹)'
               }
               type="number"
               min={0}
-              disabled={discountType === 'None'}
-              value={discountType === 'None' ? '0' : discountValueStr}
+              disabled={effectiveDiscountType === 'None'}
+              value={effectiveDiscountType === 'None' ? '0' : discountValueStr}
               onChange={(e) => {
                 setDiscountValueStr(e.target.value);
                 clearError('discountValue');
@@ -612,17 +622,19 @@ export default function AssignSubscriptionDrawer({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <SearchableSelect
               label="Payment Settlement Workflow"
-              required
               value={settlementMode}
-              onChange={handleSettlementModeChange}
+              onChange={(val) => {
+                handleSettlementModeChange(val);
+              }}
               options={SETTLEMENT_MODE_OPTIONS}
             />
 
             <SearchableSelect
               label="Payment Status (System Controlled)"
-              required
               value={paymentStatus}
-              onChange={(val) => setPaymentStatus(val as PaymentStatus)}
+              onChange={(val) => {
+                setPaymentStatus(val as PaymentStatus);
+              }}
               options={allowedPaymentStatuses}
             />
           </div>
@@ -652,13 +664,16 @@ export default function AssignSubscriptionDrawer({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-start">
             <SearchableSelect
               label="Subscription Status"
+              placeholder="Select subscription status..."
               required
               value={subscriptionStatus}
               onChange={(val) => {
                 setSubscriptionStatus(val as SubscriptionStatus);
+                clearError('subscriptionStatus');
                 clearError('cancellationReason');
               }}
               options={SUBSCRIPTION_STATUSES}
+              error={errors.subscriptionStatus}
             />
 
             <div className="rounded-xl border border-[#E2E1EC] bg-[#F7F7FB] px-4 py-3 flex items-center justify-between gap-3">

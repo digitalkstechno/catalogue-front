@@ -16,6 +16,7 @@ import { INITIAL_PRODUCTS } from '@/lib/productsData';
 import { INITIAL_CATEGORIES } from '@/lib/categoriesData';
 import { formatCurrencyINR } from '@/lib/sampleData';
 import { useToast } from '@/hooks/useToast';
+import { recordAuditLog } from '@/lib/superAdminAuditLogsData';
 
 export default function ProductsPage() {
   const { showToast } = useToast();
@@ -41,6 +42,14 @@ export default function ProductsPage() {
 
   // Confirm Delete Product
   const handleConfirmDelete = () => {
+    if (productToDelete) {
+      recordAuditLog({
+        userName: 'Rajesh Varma',
+        module: 'PRODUCT',
+        activity: 'DELETED',
+        details: `Product "${productToDelete.name}" (${productToDelete.designNumber}) was deleted by Rajesh Varma`,
+      });
+    }
     showToast('success', 'Product deleted successfully');
     setProductToDelete(null);
   };

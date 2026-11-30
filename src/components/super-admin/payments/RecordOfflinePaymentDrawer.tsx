@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useMemo, useState } from 'react';
-import { Lock, ShieldCheck, Upload, FileCheck2, Info } from 'lucide-react';
+import { Lock, ShieldCheck, Upload, FileCheck2, Info, AlertCircle } from 'lucide-react';
 import CommonDrawer from '@/components/CommonDrawer';
 import {
   InputField,
@@ -41,12 +41,12 @@ export default function RecordOfflinePaymentDrawer({
 }: RecordOfflinePaymentDrawerProps) {
   const [clientId, setClientId] = useState('');
   const [subscriptionId, setSubscriptionId] = useState('');
-  const [gateway, setGateway] = useState<PaymentGateway>('Manual / Offline Bank');
+  const [gateway, setGateway] = useState<PaymentGateway | ''>('');
   const [gatewayRefId, setGatewayRefId] = useState('');
   const [amountStr, setAmountStr] = useState('');
   const [paymentMethod, setPaymentMethod] =
-    useState<PaymentMethodType>('Bank Transfer');
-  const [status, setStatus] = useState<TransactionStatus>('Success');
+    useState<PaymentMethodType | ''>('');
+  const [status, setStatus] = useState<TransactionStatus | ''>('');
   const [failureOrRefundReason, setFailureOrRefundReason] = useState('');
   const [proofFileName, setProofFileName] = useState('');
   const [approvalCode, setApprovalCode] = useState('');
@@ -100,11 +100,11 @@ export default function RecordOfflinePaymentDrawer({
   const resetForm = () => {
     setClientId('');
     setSubscriptionId('');
-    setGateway('Manual / Offline Bank');
+    setGateway('');
     setGatewayRefId('');
     setAmountStr('');
-    setPaymentMethod('Bank Transfer');
-    setStatus('Success');
+    setPaymentMethod('');
+    setStatus('');
     setFailureOrRefundReason('');
     setProofFileName('');
     setApprovalCode('');
@@ -158,22 +158,21 @@ export default function RecordOfflinePaymentDrawer({
   const handleSave = () => {
     const nextErrors: Record<string, string> = {};
 
-    if (!clientId) nextErrors.clientId = 'Select a client tenant.';
-    if (!subscriptionId)
-      nextErrors.subscriptionId = 'Select a linked Subscription ID.';
+    if (!clientId) nextErrors.clientId = 'Client is required.';
+    if (!subscriptionId) nextErrors.subscriptionId = 'Subscription ID is required.';
     if (!amountStr || grossAmount <= 0)
-      nextErrors.amount = 'Enter a valid gross INR amount (> 0).';
+      nextErrors.amount = 'Amount is required.';
     if (!gatewayRefId.trim())
-      nextErrors.gatewayRefId =
-        'Bank UTR / Cash receipt / Gateway reference ID is required for offline proof.';
+      nextErrors.gatewayRefId = 'Payment / UTR Reference is required.';
+    if (!status) nextErrors.status = 'Status is required.';
     if (!proofFileName)
-      nextErrors.proofFileName = 'Upload offline payment proof receipt / bank advice.';
+      nextErrors.proofFileName = 'Payment Proof is required.';
     if (!approvalCode.trim())
-      nextErrors.approvalCode = 'Finance / Admin approval reference is required.';
+      nextErrors.approvalCode = 'Approval Reference Code is required.';
     if (!approvalNote.trim())
-      nextErrors.approvalNote = 'Approval verification note is required.';
+      nextErrors.approvalNote = 'Approval Verification Note is required.';
     if (needsConditionalReason && !failureOrRefundReason.trim()) {
-      nextErrors.failureOrRefundReason = `Reason is required when status is ${status}.`;
+      nextErrors.failureOrRefundReason = 'Failure / Refund Reason is required.';
     }
 
     if (Object.keys(nextErrors).length > 0) {
@@ -181,6 +180,9 @@ export default function RecordOfflinePaymentDrawer({
       return;
     }
 
+    const typedStatus = status as TransactionStatus;
+    const typedGateway: PaymentGateway = gateway || 'Manual / Offline Bank';
+    const typedMethod: PaymentMethodType = paymentMethod || 'Bank Transfer';
     const tenant = selectedTenant!;
     const newRecord: PaymentTransactionRecord = {
       transactionId: nextTransactionId,
@@ -189,15 +191,15 @@ export default function RecordOfflinePaymentDrawer({
       clientCity: tenant.city,
       subscriptionId,
       invoiceNumber: linkedInvoiceNumber || 'INV-2026-MANUAL',
-      gateway,
+      gateway: typedGateway,
       gatewayRefId: gatewayRefId.trim(),
       amount: grossAmount,
       taxAmount,
       refundedAmount:
-        status === 'Refunded' ? grossAmount : 0,
-      paymentMethod,
+        typedStatus === 'Refunded' ? grossAmount : 0,
+      paymentMethod: typedMethod,
       paymentDate: systemTimestamp,
-      status,
+      status: typedStatus,
       failureOrRefundReason: needsConditionalReason
         ? failureOrRefundReason.trim()
         : '',
@@ -215,9 +217,9 @@ export default function RecordOfflinePaymentDrawer({
         eventType: 'offline.payment_recorded',
         webhookId: `manual_${Date.now()}`,
         receivedAt: systemTimestamp,
-        responseCode: status === 'Success' ? 'MANUAL_APPROVED' : `MANUAL_${status.toUpperCase()}`,
+        responseCode: typedStatus === 'Success' ? 'MANUAL_APPROVED' : `MANUAL_${typedStatus.toUpperCase()}`,
         responseMessage: approvalNote.trim(),
-        maskedInstrumentLabel: `${paymentMethod} (${gatewayRefId.trim()})`,
+        maskedInstrumentLabel: `${typedMethod} (${gatewayRefId.trim()})`,
         rawSanitizedPayload: {
           mode: 'offline_manual_approval',
           utr_or_ref: gatewayRefId.trim(),
@@ -315,6 +317,7 @@ export default function RecordOfflinePaymentDrawer({
 
             <SearchableSelect
               label="Gateway"
+              placeholder="Select gateway..."
               value={gateway}
               onChange={(val) => setGateway(val as PaymentGateway)}
               options={GATEWAY_LIST}
@@ -353,6 +356,7 @@ export default function RecordOfflinePaymentDrawer({
 
             <SearchableSelect
               label="Payment Method"
+              placeholder="Select payment method..."
               value={paymentMethod}
               onChange={(val) => setPaymentMethod(val as PaymentMethodType)}
               options={OFFLINE_PAYMENT_METHODS}
@@ -373,13 +377,16 @@ export default function RecordOfflinePaymentDrawer({
 
             <SearchableSelect
               label="Status"
+              placeholder="Select status..."
               required
               value={status}
               onChange={(val) => {
                 setStatus(val as TransactionStatus);
+                clearError('status');
                 clearError('failureOrRefundReason');
               }}
               options={TRANSACTION_STATUS_LIST}
+              error={errors.status}
             />
           </div>
 
@@ -411,12 +418,12 @@ export default function RecordOfflinePaymentDrawer({
               <span className="text-[#E11D48]">*</span>
             </label>
             <label
-              className={`flex items-center justify-between gap-3 px-4 py-3 rounded-xl border border-dashed cursor-pointer transition-colors ${
+              className={`flex items-center justify-between gap-3 px-4 py-3 rounded-xl border cursor-pointer transition-colors ${
                 errors.proofFileName
-                  ? 'border-[#E11D48] bg-[#FFF1F2]/40'
+                  ? 'border-[#E11D48] ring-1 ring-[#E11D48] bg-white'
                   : proofFileName
-                  ? 'border-[#A7F3D0] bg-[#ECFDF5]/60'
-                  : 'border-[#CBD5E1] bg-[#F7F7FB] hover:border-[#4E45D5]'
+                  ? 'border-dashed border-[#A7F3D0] bg-[#ECFDF5]/60'
+                  : 'border-dashed border-[#CBD5E1] bg-[#F7F7FB] hover:border-[#4E45D5]'
               }`}
             >
               <div className="flex items-center gap-2.5 min-w-0">
@@ -440,8 +447,9 @@ export default function RecordOfflinePaymentDrawer({
               />
             </label>
             {errors.proofFileName && (
-              <p className="text-[11px] text-[#BE123C] mt-1 font-medium">
-                {errors.proofFileName}
+              <p className="text-[11px] text-[#E11D48] mt-1 flex items-center gap-1 font-medium">
+                <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                <span>{errors.proofFileName}</span>
               </p>
             )}
           </div>

@@ -8,6 +8,7 @@ import { Catalogue, Product } from '@/types';
 import { INITIAL_PRODUCTS } from '@/lib/productsData';
 import { useToast } from '@/hooks/useToast';
 import { InputField, TextareaField } from '@/components/FormControls';
+import { recordAuditLog } from '@/lib/superAdminAuditLogsData';
 
 interface CatalogueFormDrawerProps {
   open: boolean;
@@ -62,6 +63,15 @@ export default function CatalogueFormDrawer({
       totalProducts: selectedProducts.length,
       lastUpdated: 'Today',
     };
+
+    recordAuditLog({
+      userName: 'Rajesh Varma',
+      module: 'CATALOGUE',
+      activity: catalogue ? 'UPDATED' : 'CREATED',
+      details: catalogue
+        ? `Catalogue "${catalogue.name}" was updated by Rajesh Varma: name="${name.trim()}", status="${status}", products=${selectedProducts.length}`
+        : `Catalogue "${name.trim()}" was created by Rajesh Varma with ${selectedProducts.length} product(s)`,
+    });
 
     showToast('success', catalogue ? 'Catalogue updated' : 'Catalogue saved');
     onSaved?.(payload);
