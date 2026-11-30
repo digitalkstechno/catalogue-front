@@ -31,14 +31,8 @@ export const SUPER_ADMIN_SECTIONS: SuperAdminSection[] = [
     description: 'Manage subscription plans, tiers, renewals, and manual overrides.',
   },
   {
-    slug: 'subscriptions',
-    label: 'Subscription Management',
-    path: '/super-admin/subscriptions',
-    description: 'Track active subscriptions, trials, renewals, and plan upgrades.',
-  },
-  {
     slug: 'subscriptions-management',
-    label: 'Subscriptions',
+    label: 'Subscriptions Management',
     path: '/super-admin/subscriptions-management',
     description: 'Track active subscriptions, trials, renewals, and plan upgrades.',
   },
